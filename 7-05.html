@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7-05 · Тест-пілот: дрони й болід</title>
+<style>
+:root{
+  --accent:#5c6b7a;      /* колір-акцент відділу (задається в CFG) */
+  --accent-soft:#eef1f4;
+  --teal:#12a594;
+  --teal-dark:#0b7d71;
+  --mint:#e3f7f2;
+  --mint-line:#bfe9df;
+  --ink:#16323a;
+  --muted:#5d7178;
+  --ok:#1f9d6b;
+  --ok-soft:#dff5ea;
+  --bad:#d64545;
+  --bad-soft:#fde8e8;
+  --gold:#f2b705;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{max-width:620px;margin:0 auto;padding:10px}
+.tablet{background:linear-gradient(#fff,#f6fffc);border:2px solid var(--mint-line);border-radius:22px;box-shadow:0 6px 24px rgba(18,165,148,.10);overflow:hidden}
+.topbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--mint);border-bottom:2px solid var(--mint-line);font-size:14px;color:var(--teal-dark);font-weight:600}
+.topbar .dots{display:flex;gap:5px}
+.topbar .dots i{width:9px;height:9px;border-radius:50%;background:var(--teal);opacity:.55}
+.topbar .dots i:nth-child(2){background:var(--accent)}
+.topbar .dots i:nth-child(3){background:var(--gold)}
+.topbar .ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snd{border:2px solid var(--mint-line);background:#fff;border-radius:12px;min-width:44px;min-height:36px;font-size:18px}
+.body{padding:12px}
+.hud{margin-bottom:10px}
+.bar{height:12px;border-radius:8px;background:#e4ecee;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:8px;transition:width .4s}
+.hudrow{display:flex;justify-content:space-between;font-size:15px;margin-top:5px;color:var(--muted);font-weight:600}
+.hudrow .pts{color:var(--ink)}
+.chip{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;margin-bottom:8px}
+.chip small{font-weight:500;opacity:.9;margin-left:6px}
+.labik{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.labik svg{flex:0 0 64px}
+.bubble{flex:1;background:var(--mint);border:2px solid var(--mint-line);border-radius:6px 16px 16px 16px;padding:9px 12px;font-size:16px}
+.bubble.ok{background:var(--ok-soft);border-color:#a5dfc4}
+.bubble.bad{background:var(--bad-soft);border-color:#f2b7b7}
+.card{background:#fff;border:2px solid var(--mint-line);border-radius:16px;padding:14px;margin-bottom:10px}
+.q{font-size:18px;font-weight:600;margin:0 0 12px}
+.hintbox{background:#fff8dc;border:2px solid #f2dc86;border-radius:12px;padding:8px 12px;margin-top:10px;font-size:16px}
+.opts{display:grid;gap:8px}
+.opt{min-height:52px;text-align:left;padding:10px 14px;border:2px solid var(--mint-line);border-radius:14px;background:#fff;font-size:17px;font-weight:600}
+.opt.sym{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:22px}
+.opt:active{background:var(--mint)}
+.opt.bad{background:var(--bad-soft);border-color:var(--bad);color:#8a2323}
+.opt.good{background:var(--ok-soft);border-color:var(--ok);color:#0e6b45}
+.opt[disabled]{cursor:default}
+.fl{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.fl .lab{font-size:18px;font-weight:700;min-width:48px}
+.fld{flex:1;min-width:120px;min-height:52px;font:inherit;font-size:20px;font-weight:600;border:2px solid var(--mint-line);border-radius:14px;padding:8px 12px;background:#fff;color:var(--ink)}
+.fld:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(18,165,148,.18)}
+.fld.good{border-color:var(--ok);background:var(--ok-soft)}
+.fld.bad{border-color:var(--bad);background:var(--bad-soft)}
+.unit{font-size:18px;font-weight:700;color:var(--muted)}
+.kbd{display:grid;gap:6px;margin-top:8px}
+.kbd.num{grid-template-columns:repeat(3,1fr)}
+.kbd.sym{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
+.key{min-height:50px;border:2px solid var(--mint-line);border-radius:12px;background:#fff;font-size:20px;font-weight:700}
+.key:active{background:var(--mint)}
+.key.del{background:var(--accent-soft)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1;min-height:52px;border:0;border-radius:14px;padding:10px 16px;font-size:17px;font-weight:700;background:var(--teal);color:#fff;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:active{filter:brightness(.92)}
+.btn.sec{background:#fff;color:var(--ink);border:2px solid var(--mint-line)}
+.btn.warn{background:#fff8dc;color:#6b5300;border:2px solid #f2dc86}
+.btn.acc{background:var(--accent)}
+.btn[disabled]{opacity:.5}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.gtext{font-size:18px;line-height:1.9}
+.frag{font:inherit;font-weight:700;border:2px dashed var(--accent);background:var(--accent-soft);border-radius:10px;padding:2px 8px;margin:0 1px;cursor:pointer}
+.frag em{font-style:normal;font-size:14px;background:var(--accent);color:#fff;border-radius:8px;padding:0 6px;margin-left:6px}
+.frag.set{border-style:solid}
+.frag.open{box-shadow:0 0 0 3px rgba(18,165,148,.35)}
+.frag.bad{border-color:var(--bad);background:var(--bad-soft)}
+.chooser{background:var(--mint);border:2px solid var(--mint-line);border-radius:14px;padding:10px;margin:10px 0}
+.chooser p{margin:0 0 8px;font-weight:600;font-size:16px}
+.chs{display:flex;flex-wrap:wrap;gap:8px}
+.ch{min-height:46px;min-width:56px;padding:6px 14px;border:2px solid var(--mint-line);border-radius:12px;background:#fff;font-size:19px;font-weight:700}
+.ch.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.dano{border:2px solid var(--accent);border-radius:14px;padding:10px 14px;margin-top:10px;background:#fff}
+.dano b{color:var(--accent)}
+.dano .ln{font-size:18px;font-weight:600;min-height:26px}
+.dano .ln.empty{color:var(--muted);font-weight:400;font-size:16px}
+.dano .find{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:2px dashed var(--mint-line)}
+.dano .find.bad{outline:2px solid var(--bad);border-radius:10px}
+.cl-row{padding:8px 0;border-bottom:1px dashed var(--mint-line)}
+.cl-row:last-child{border:0}
+.cl-row.bad{background:var(--bad-soft);border-radius:10px;padding:8px}
+.cl-row .nm{font-size:18px;font-weight:700;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{min-height:46px;border:2px solid var(--mint-line);border-radius:12px;background:#fff;font-size:15px;font-weight:600;padding:4px}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.hero{text-align:center;padding:8px 0}
+.hero h1{font-size:24px;margin:6px 0}
+.hero p{margin:6px 0;color:var(--muted)}
+.inp{width:100%;min-height:52px;font:inherit;font-size:18px;border:2px solid var(--mint-line);border-radius:14px;padding:8px 12px;margin:6px 0}
+.inp:focus{outline:none;border-color:var(--teal)}
+.lbl{display:block;text-align:left;font-weight:700;margin-top:8px}
+.err{color:var(--bad);font-weight:600;min-height:22px;text-align:left}
+.score{font-size:44px;font-weight:800;text-align:center;margin:0;color:var(--accent)}
+.score small{font-size:20px;color:var(--muted);font-weight:600}
+.pct{text-align:center;color:var(--muted);font-weight:700;margin-bottom:8px}
+.lvrow{display:grid;grid-template-columns:1fr 52px;gap:4px 8px;align-items:center;font-size:15px;margin:6px 0}
+.lvrow .bar{grid-column:1/3;height:9px}
+.lvrow .bar i{background:var(--teal)}
+.lvrow.weak .bar i{background:var(--gold)}
+.weak-li{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff8dc;border:2px solid #f2dc86}
+.weak-li b{display:block}
+.good-li{padding:10px 12px;border-radius:12px;background:var(--ok-soft);border:2px solid #a5dfc4;font-weight:600}
+h2{font-size:19px;margin:14px 0 6px}
+@media (min-width:600px){#app{padding:18px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =====================================================================
+   НАЛАШТУВАННЯ ГРИ (для кожної гри змінюється лише цей блок і buildTasks)
+   ===================================================================== */
+const CFG = {
+  code: '7-05',
+  kind: 'Місія',
+  dept: 'Відділ руху',
+  title: 'Тест-пілот: дрони й болід',
+  pitch: 'Допоможи мені підготувати до випробувань дрони й гоночний болід!',
+  lesson: 'Механічний рух. Якісний опис руху тіл',
+  accent: '#2f6fd6',
+  accentSoft: '#e8f0fc',
+  formBase: 'https://docs.google.com/forms/d/e/1FAIpQLScO4ccUCfzuRdQJUnVLKE1gHmpY5YWoLGqWQEEVCmKkpIqQPA/viewform?usp=pp_url',
+  entry: {name:'922474693', cls:'279470453', code:'917266040', pts:'1300881814', max:'1293970356', skipped:'919683919', time:'1442015616', weak:'786818431'},
+  levels: [
+    {name:'Позначення, одиниці, формули', theme:'Стартова картотека',
+     intro:'Ласкаво просимо у Відділ руху! Перед випробуваннями дронів і боліда перевіримо позначення, одиниці та формули.'},
+    {name:'«Дано»', theme:'Бриф польоту',
+     intro:'Бриф перед польотом. Торкайся фрагментів тексту й обирай величину. Не всі дані з брифу потрібні для розрахунку!'},
+    {name:'Переведення в СІ', theme:'Телеметрія',
+     intro:'Датчики видають дані в різних одиницях. Переведи їх у СІ, щоб формули спрацювали.'},
+    {name:'Розрахунки за формулою', theme:'Розрахунки траси',
+     intro:'Розрахунки траси: запиши формулу, вирази невідому й лише тоді підставляй числа. Для кола візьми π = 3,14.'},
+    {name:'Підстановка формул', theme:'Маршрутний ланцюжок',
+     intro:'Маршрутний ланцюжок: щоб знайти шлях, спершу знайди довжину кола або переведи радіус.'},
+    {name:'Логіка і явища', theme:'Розбір польотів',
+     intro:'Розбір польотів: відносність руху, траєкторії й види руху. Подумай, відносно чого й як рухається тіло.'}
+  ]
+};
+
+
+/* Поради «Над чим попрацювати» — загальні для всього курсу */
+const ADVICE = {
+  0:'Повтори позначення, одиниці та формули теми. Випиши їх на картку й перевір себе, закривши одну колонку.',
+  1:'Тренуйся виписувати «Дано»: шукай у тексті числа з одиницями та слова-підказки — назву речовини, «з місця», «зупинився».',
+  2:'Попрацюй над переведенням у СІ: пам’ятай префікси (к = 1000, с = 0,01, м = 0,001) і що 1 год = 3600 с.',
+  3:'Спочатку запиши формулу, потім вирази невідому величину і лише тоді підставляй числа з одиницями.',
+  4:'Шукай ланцюжок: яку величину треба знайти спершу, щоб використати її в головній формулі?',
+  5:'Спостерігаючи явище, питай себе: що змінилося, чому і яка фізична величина за це відповідає?'
+};
+
+/* Відгуки за рівнями (по дві фрази, гра обирає одну) */
+const FEEDBACK = [
+  {min:85, name:'Високий рівень', mood:'happy', phrases:[
+    'Блискуча робота, науковцю! Ти впевнено володієш формулами й одиницями і розумієш, як працюють явища. Спробуй пояснити цю тему однокласнику — так знання закріпляться ще міцніше.',
+    'Чудовий результат! Ти уважно аналізуєш умову і точно рахуєш. Наступний крок — шукай цю фізику навколо себе в житті.']},
+  {min:65, name:'Достатній рівень', mood:'happy', phrases:[
+    'Добра робота! Основа теми в тебе вже є. Переглянь завдання, де знадобилися підказки, і наступного разу спробуй без них.',
+    'Ти на правильному шляху! Ще трохи практики — і результат буде високим.']},
+  {min:40, name:'Середній рівень', mood:'think', phrases:[
+    'Ти вже багато чого зрозумів, і це важливо! Деякі завдання поки складні — це нормальна частина навчання. Повтори матеріал і зіграй ще раз: побачиш, як зростуть бали.',
+    'Гарний старт! Зверни увагу, на яких рівнях було найбільше помилок, і саме їх повтори. Лабик вірить у тебе!']},
+  {min:0, name:'Початковий рівень', mood:'think', phrases:[
+    'Дякую, що не здався і дійшов до кінця! Кожна спроба наближає тебе до розуміння. Перечитай параграф, випиши формули й позначення і спробуй ще раз. Можеш звернутися до вчителя з питанням.',
+    'Кожен великий науковець починав із помилок! Почни з позначень і формул — коли вони запам’ятаються, задачі стануть набагато легшими.']}
+];
+
+/* ===================== ДОПОМІЖНІ ФУНКЦІЇ ===================== */
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const r6=n=>+(+n).toFixed(6);
+const fmt=n=>String(r6(n)).replace('.',',');
+const parseNum=s=>{s=String(s==null?'':s).trim().replace(/\s+/g,'').replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const permute=a=>a.length<=1?[a]:a.flatMap((x,i)=>permute(a.slice(0,i).concat(a.slice(i+1))).map(p=>[x].concat(p)));
+const close=(v,ans)=>Math.abs(v-ans)<=Math.max(1e-9,Math.abs(ans)*0.005);
+
+/* нормалізація текстових відповідей */
+function normF(s){
+  return String(s).replace(/\s+/g,'')
+    .replace(/[аА]/g,m=>m==='а'?'a':'A').replace(/[сС]/g,m=>m==='с'?'c':'C')
+    .replace(/[*×∙•⋅xхХ.]/g,'·');
+}
+function normU(s){
+  s=String(s).replace(/\s+/g,'').toLowerCase().replace(/m/g,'м').replace(/\^?3$/,'³').replace(/\^?2$/,'²');
+  return s;
+}
+function formulaTask(lhs,parts){
+  const ok=new Set();
+  permute(parts).forEach(p=>{ok.add(lhs+'='+p.join('·'));ok.add(lhs+'='+p.join(''));});
+  return v=>ok.has(normF(v));
+}
+
+/* =====================================================================
+   ЗАВДАННЯ ГРИ (генеруються щоразу заново — числа змінюються)
+   Типи: choice, text, num, given, classify
+   ===================================================================== */
+const CONV=[
+  {g:0,from:'км',to:'м',f:1000,vals:[0.5,1.2,2.5,3,0.75],
+   hint:'1 км = 1000 м. З кілометрів у метри — множимо на 1000.',
+   why:'Перевір префікс: «кіло» — це тисяча.',trap:(v,x)=>[[x*100,'1 км — це 1000 м, а не 100 м.']]},
+  {g:0,from:'см',to:'м',f:0.01,vals:[45,120,250,75,8],
+   hint:'1 м = 100 см. З сантиметрів у метри — ділимо на 100.',
+   why:'Перевір префікс: «санти» — це сота частина метра.',trap:(v,x)=>[[x/10,'1 м = 100 см, тому ділимо на 100, а не на 10.'],[x/1000,'Ділити на 1000 треба для міліметрів, а тут сантиметри.']]},
+  {g:0,from:'мм',to:'м',f:0.001,vals:[5,12,350,45,2500],
+   hint:'1 м = 1000 мм. З міліметрів у метри — ділимо на 1000.',
+   why:'Перевір префікс: «мілі» — це тисячна частина.',trap:(v,x)=>[[x/100,'1 м = 1000 мм, тому ділимо на 1000, а не на 100.']]},
+  {g:1,from:'см<sup>2</sup>',to:'м<sup>2</sup>',f:0.0001,vals:[500,2500,40,120,8000],
+   hint:'Площа має два виміри: 1 м² = 100 см · 100 см = 10 000 см². Ділимо на 10 000.',
+   why:'Для площі множник «в квадраті»: подумай, скільки см² у 1 м².',trap:(v,x)=>[[x/100,'Для площі ділити на 100 замало: 1 м² = 100 · 100 см².'],[x/1000,'Для площі треба ділити на 10 000.']]},
+  {g:1,from:'дм<sup>3</sup>',to:'м<sup>3</sup>',f:0.001,vals:[5,250,40,1500,800],
+   hint:'Об’єм має три виміри: 1 м³ = 10 · 10 · 10 дм³ = 1000 дм³. Ділимо на 1000.',
+   why:'Для об’єму множник «в кубі»: подумай, скільки дм³ у 1 м³.',trap:(v,x)=>[[x/10,'1 м = 10 дм, але для об’єму рахуємо в кубі: 10 · 10 · 10.'],[x/100,'Для об’єму треба ділити на 1000.']]},
+  {g:2,from:'хв',to:'с',f:60,vals:[3,5,12,20,45],
+   hint:'1 хв = 60 с. З хвилин у секунди — множимо на 60.',
+   why:'У хвилині не 100 секунд. Згадай, скільки їх насправді.',trap:(v,x)=>[[x*100,'У хвилині 60 с, а не 100 с.'],[x/60,'Ти поділив на 60 — а з хвилин у секунди треба множити.']]},
+  {g:2,from:'год',to:'с',f:3600,vals:[0.5,2,1.5,0.25],
+   hint:'1 год = 60 хв = 60 · 60 с = 3600 с. Множимо на 3600.',
+   why:'Година — це 60 хвилин, а кожна хвилина — 60 секунд.',trap:(v,x)=>[[x*60,'Це лише хвилини! Помнож ще раз на 60, щоб отримати секунди.'],[x*100,'У годині не 100, а 3600 секунд.']]},
+  {g:3,from:'г',to:'кг',f:0.001,vals:[250,50,1200,75,500],
+   hint:'1 кг = 1000 г. З грамів у кілограми — ділимо на 1000.',
+   why:'Перевір префікс: «кіло» — це тисяча грамів.',trap:(v,x)=>[[x/100,'У 1 кг тисяча грамів, а не сто.']]},
+  {g:3,from:'мл',to:'л',f:0.001,vals:[250,1500,40,500,75],
+   hint:'1 л = 1000 мл. З мілілітрів у літри — ділимо на 1000.',
+   why:'Перевір префікс: «мілі» — це тисячна частина.',trap:(v,x)=>[[x/100,'У 1 л тисяча мілілітрів, а не сто.']]}
+];
+
+
+const IDS=['km','cm','mm','cm2','dm3','min','h','g','ml'];
+CONV.forEach((c,i)=>c.id=IDS[i]);
+/* вибір чотирьох різних переведень: довжина, площа/об’єм, час, маса/об’єм (якщо дозволено) */
+function pickConvs(allowed){
+  const A=CONV.filter(c=>allowed.includes(c.id)),res=[];
+  [0,1,2,3].forEach(g=>{const p=A.filter(c=>c.g===g&&!res.includes(c));if(p.length)res.push(pick(p));});
+  while(res.length<4){const p=A.filter(c=>!res.includes(c));if(!p.length)break;res.push(pick(p));}
+  return res;
+}
+function convTasks(T,lv,allowed){
+  pickConvs(allowed).forEach(c=>{
+    const x=pick(c.vals),ans=r6(x*c.f);
+    T.push({lv,type:'num',
+      q:`Переведи <b>${fmt(x)} ${c.from}</b> у ${c.to}.`,
+      fields:[{label:`${fmt(x)} ${c.from} =`,unit:c.to,ans}],
+      traps:c.trap(c,x).map(p=>[r6(p[0]),p[1]]),
+      hint:c.hint,why:c.why,reveal:`${fmt(ans)} ${c.to}`,
+      ok:`${fmt(x)} ${c.from} = ${fmt(ans)} ${c.to}`});
+  });
+}
+const GWHY='Червоним позначено фрагменти, де щось не так. Яка це величина і чи потрібна вона для шуканої?';
+/* завдання «Дано» */
+function GIVEN(text,symbols,find,hint,ok,why){
+  const fo=['S','V','m','t','C'];if(!fo.includes(find))fo.push(find);
+  return {lv:1,type:'given',text,symbols,find,findOpts:fo.slice(0,4).includes(find)?fo.slice(0,4):fo.slice(0,3).concat([find]),hint,why:why||GWHY,ok};
+}
+/* завдання з вибором відповіді */
+function CH(lv,q,options,correct,hint,why,ok){return {lv,type:'choice',q,options,correct,hint,why,ok};}
+/* розподіл на тіла, речовини, явища */
+function classifyTask(){
+  const pool=[['body',['слон','олівець','яблуко','мильна бульбашка','пір’їна','Сонце','лінійка','крапля']],
+              ['sub',['вода','лід','алюміній','пісок','пластилін','клей','мідь','повітря']],
+              ['ph',['блискавка','кипіння','веселка','грім','дощ','землетрус','плавлення','горіння']]];
+  const items=[];
+  pool.forEach((p,ci)=>shuffle(p[1]).slice(0,2).forEach(n=>items.push({t:n,c:ci})));
+  return {lv:5,type:'classify',
+    q:'Розподіл знахідки: до чого належить кожен об’єкт?',
+    cats:['Фізичне тіло','Речовина','Фізичне явище'],items:shuffle(items),
+    hint:'Тіло має форму й розміри (слон, олівець). Речовина — це матеріал, з якого воно зроблене (вода, алюміній). Явище — щось відбувається, зміна (кипіння, блискавка).',
+    why:'Червоним позначено рядки з помилкою. Подумай: це предмет, матеріал чи процес?',
+    ok:'Тіло, речовина, явище — три різні речі.'};
+}
+/* шкала мензурки: підписані відмітки lo і hi, div поділок між ними, рівень рідини на відмітці lvl (індекс від lo) */
+function scaleSVG(lo,hi,div,unit,lvl){
+  const C=(hi-lo)/div,n=div+3,H=150,top=16,step=H/(n-1),x0=40,x1=96;
+  const y=i=>top+H-(i+1)*step;
+  let s=`<svg viewBox="0 0 220 ${H+top+16}" width="220" role="img" aria-label="Шкала мензурки" style="max-width:100%;height:auto">`;
+  if(lvl!=null)s+=`<rect x="${x0}" y="${y(lvl)}" width="${x1-x0}" height="${top+H+6-y(lvl)}" fill="#a6dcf5"/>`;
+  s+=`<path d="M${x0} ${top-6} V${top+H+6} H${x1} V${top-6}" fill="none" stroke="#5c6b7a" stroke-width="3" stroke-linejoin="round"/>`;
+  for(let i=-1;i<=div+1;i++){
+    const major=(i===0||i===div);
+    s+=`<line x1="${x1}" y1="${y(i)}" x2="${x1+(major?16:10)}" y2="${y(i)}" stroke="#16323a" stroke-width="${major?2.5:1.5}"/>`;
+    if(major)s+=`<text x="${x1+22}" y="${y(i)+5}" font-size="15" font-weight="700" fill="#16323a">${fmt(lo+i*C)} ${unit}</text>`;
+  }
+  return s+'</svg>';
+}
+
+function buildTasks(){
+  const T=[];
+  const GV=(text,symbols,find,findOpts,hint,ok)=>Object.assign(GIVEN(text,symbols,find,hint,ok),{findOpts});
+
+  /* ---------- РІВЕНЬ 1: позначення, одиниці, формули ---------- */
+  T.push(CH(0,'Яка літера позначає <b>шлях</b>, який пройшло тіло?',['l','S','R','t'],'l',
+    'S — площа, R — радіус, t — час. Шлях — це довжина траєкторії, тому його позначають малою літерою l.',
+    'Це літера іншої величини: S — площа, R — радіус, t — час.',
+    'Шлях позначають l, а одиниця шляху в СІ — метр.'));
+
+  T.push({lv:0,type:'text',
+    q:'Запиши одиницю <b>шляху</b> в СІ.',
+    keys:['м','км','см','с','кг'],ph:'наприклад, км',
+    accept:v=>normU(v)==='м',
+    wrong:v=>{const n=normU(v);if(n==='км'||n==='см')return 'Це кратна або частинна одиниця. В СІ шлях міряють в основній одиниці довжини.';if(n==='с')return 'с — одиниця часу, а не шляху.';return 'Шлях — це довжина траєкторії. Яка основна одиниця довжини в СІ?';},
+    hint:'1 км = 1000 м, 1 см = 0,01 м. Основна одиниця довжини в СІ — та, до якої всі переводять.',
+    reveal:'м',ok:'Метр — основна одиниця довжини й шляху в СІ.'});
+
+  T.push({lv:0,type:'text',
+    q:'Запиши формулу <b>довжини кола</b> радіуса <i>R</i> (довжина — <i>l</i>).',
+    keys:['l','R','=','2','π','·'],ph:'l = …',
+    accept:formulaTask('l',['2','π','R']),
+    wrong:v=>{const n=normF(v);if(n.indexOf('=')<0)return 'Запиши формулу повністю: спочатку l, потім «=», потім вираз.';if(n.indexOf('π')<0)return 'У формулі довжини кола має бути число π.';return 'Перевір запис: ліворуч l, потім «=», далі добуток із числом 2, π і радіусом R.';},
+    hint:'Довжина кола дорівнює добутку числа 2, числа π і радіуса. Радіус — це половина діаметра.',
+    reveal:'l = 2 · π · R',ok:'Довжина кола: l = 2 · π · R, де π ≈ 3,14.'});
+
+  T.push(CH(0,'Що таке <b>механічний рух</b>?',
+    ['зміна із часом положення тіла в просторі відносно інших тіл','будь-яка зміна в природі','рух лише живих організмів','зміна форми тіла без зміни положення'],
+    'зміна із часом положення тіла в просторі відносно інших тіл',
+    'У означенні є слова «відносно інших тіл» — це важливо. Механічний рух — лише одна з форм руху.',
+    'Це означення іншого поняття. Механічний рух — це зміна положення тіла відносно інших тіл.',
+    'Механічний рух — зміна із часом положення тіла відносно інших тіл.'));
+
+  T.push(CH(0,'Тіло відліку, пов’язана з ним система координат і прилад для відліку часу разом утворюють…',
+    ['систему відліку','траєкторію','матеріальну точку','шлях'],'систему відліку',
+    'Щоб описати рух, потрібні: тіло відліку, система координат і годинник. Усе це разом має одну назву (підручник, с. 30).',
+    'Це інше поняття. Шукай термін, що об’єднує тіло відліку, координати й годинник.',
+    'Тіло відліку + система координат + прилад для відліку часу = система відліку.'));
+
+  /* ---------- РІВЕНЬ 2: «Дано» ---------- */
+  {
+    const R=pick([50,100,200]),t=pick([2,3,5]);
+    T.push(GV(`Болід їде трасою у формі кола радіусом [[${R} м|R]]. Тест триває [[${t} хв|-]]. Знайди довжину траси.`,
+      ['R','l','a','t','m'],'l',['S','V','l','t'],
+      'Спочатку з’ясуй, що шукаємо — довжину кола. Потім залиш лише те, що входить у формулу довжини кола.',
+      'Час тесту не потрібен для довжини кола — зайва відомість.'));
+  }
+  {
+    const a=pick([30,40,50]),b=pick([20,25,30]),m=rnd(2,5);
+    T.push(GV(`Майданчик для дронів має форму прямокутника: довжина [[${a} м|a]], ширина [[${b} м|b]]. Дрон має масу [[${m} кг|-]]. Знайди площу майданчика.`,
+      ['a','b','c','l','m'],'S',['S','V','l','t'],
+      'Маса дрона не входить у формулу площі. У «Дано» залиш лише розміри майданчика.',
+      'Маса дрона не потрібна для площі майданчика — зайва відомість.'));
+  }
+  {
+    const a=pick([40,50,60]),m=rnd(2,5);
+    T.push(GV(`Контейнер для дронів — [[куб|b = c = a]] з ребром [[${a} см|a]]. Маса контейнера — [[${m} кг|-]]. Знайди об’єм контейнера.`,
+      ['a','b','c','b = a','b = c = a','m'],'V',['S','V','l','t'],
+      'Слово-підказка «куб» означає, що всі три ребра рівні. Це теж відомість — її записують як b = c = a.',
+      'Слово «куб» — теж дані: усі ребра рівні, тому b = c = a.'));
+  }
+
+  /* ---------- РІВЕНЬ 3: переведення в СІ ---------- */
+  convTasks(T,2,['km','cm','mm','cm2','dm3','min','h','g','ml']);
+
+  /* ---------- РІВЕНЬ 4: розрахунки за однією формулою ---------- */
+  {
+    const R=pick([10,20,25,50,100]),l=r6(2*3.14*R);
+    T.push({lv:3,type:'num',
+      q:`Дрон облітає кругову трасу радіусом <i>R</i> = ${R} м. Знайди довжину траси <i>l</i> (візьми π = 3,14).`,
+      fields:[{label:'l =',unit:'м',ans:l}],
+      traps:[[r6(3.14*R),'Це половина: у формулі є ще множник 2 (діаметр — це 2R).'],[r6(3.14*R*R),'Це площа круга, а не довжина кола: радіус тут не в квадраті.']],
+      hint:'l = 2 · π · R. Підстав числа: 2 · 3,14 · R.',
+      why:'Перевір формулу й арифметику: потрібні три множники — 2, π і R.',
+      reveal:`${fmt(l)} м`,ok:`l = 2 · 3,14 · ${R} = ${fmt(l)} м`});
+  }
+  {
+    const a=rnd(20,60),b=rnd(10,30),S=a*b;
+    T.push({lv:3,type:'num',
+      q:`Стартовий майданчик має довжину <i>a</i> = ${a} м і ширину <i>b</i> = ${b} м. Знайди площу <i>S</i>.`,
+      fields:[{label:'S =',unit:'м<sup>2</sup>',ans:S}],
+      traps:[[2*(a+b),'Це периметр (сума всіх сторін). А площа — це скільки квадратів вміститься.'],[a+b,'Площу знаходять не додаванням.']],
+      hint:'Запиши формулу S = a · b і підстав числа з одиницями: м · м = м².',
+      why:'Перевір формулу й арифметику. Сторони треба підставити в добуток.',
+      reveal:`${S} м²`,ok:`S = ${a} · ${b} = ${S} м²`});
+  }
+  {
+    const R=pick([10,25,50]),l=r6(2*3.14*R);
+    T.push({lv:3,type:'num',
+      q:`Довжина кругової траси <i>l</i> = ${fmt(l)} м. Знайди радіус траси <i>R</i> (візьми π = 3,14).`,
+      fields:[{label:'R =',unit:'м',ans:R}],
+      traps:[[r6(l/3.14),'Це діаметр. Радіус — вдвічі менший.'],[r6(l*2*3.14),'Ти помножив, а невідомий множник знаходять діленням.']],
+      hint:'З формули l = 2 · π · R виразимо R: R = l : (2 · π). Спочатку знайди 2 · 3,14.',
+      why:'Спочатку запиши l = 2 · π · R, потім вирази R і лише тоді підставляй числа.',
+      reveal:`${R} м`,ok:`R = ${fmt(l)} : (2 · 3,14) = ${R} м`});
+  }
+
+  /* ---------- РІВЕНЬ 5: підстановка формул ---------- */
+  {
+    const R=pick([10,20,50]),N=pick([2,3]),l=r6(2*3.14*R),L=r6(l*N);
+    T.push({lv:4,type:'num',
+      q:`Дрон облітає кругову трасу радіусом <i>R</i> = ${R} м і робить ${N} повні кола. Спочатку знайди довжину однієї траси <i>l</i>, а потім шлях за ${N} кола <i>L</i> (π = 3,14).`,
+      fields:[{label:'l =',unit:'м',ans:l},{label:'L =',unit:'м',ans:L}],
+      traps:[],
+      hint:`Крок 1: l = 2 · π · R. Крок 2: шлях за ${N} кола — це довжина одного кола, помножена на ${N}.`,
+      why:'Червоним позначено поля з помилкою. Шлях за кілька кіл залежить від довжини одного кола — починай із l.',
+      reveal:`l = ${fmt(l)} м, L = ${fmt(L)} м`,ok:`l = 2 · 3,14 · ${R} = ${fmt(l)} м; L = ${fmt(l)} · ${N} = ${fmt(L)} м`});
+  }
+  {
+    const km=pick([0.1,0.2,0.5]),R=r6(km*1000),l=r6(2*3.14*R);
+    T.push({lv:4,type:'num',
+      q:`Радіус траси <i>R</i> = ${fmt(km)} км. Спочатку переведи радіус у метри, а потім знайди довжину траси <i>l</i> (π = 3,14).`,
+      fields:[{label:'R =',unit:'м',ans:R},{label:'l =',unit:'м',ans:l}],
+      traps:[],
+      hint:'Крок 1: км → м (множимо на 1000). Крок 2: l = 2 · π · R з уже переведеним радіусом.',
+      why:'Червоним позначено поля з помилкою. Спочатку кілометри в метри, потім довжина кола.',
+      reveal:`R = ${fmt(R)} м, l = ${fmt(l)} м`,ok:`R = ${fmt(km)} · 1000 = ${fmt(R)} м; l = 2 · 3,14 · ${fmt(R)} = ${fmt(l)} м`});
+  }
+
+  /* ---------- РІВЕНЬ 6: логіка і явища ---------- */
+  T.push(CH(5,'Пасажир сидить у вагоні потяга, що їде. Відносно якого тіла він перебуває <b>у спокої</b>?',
+    ['відносно столика у вагоні','відносно залізничної колії','відносно дерев за вікном','відносно станції, повз яку їде потяг'],
+    'відносно столика у вагоні',
+    'Вибери тіло відліку, яке рухається разом із пасажиром: їдуть вони однаково, тому положення одне відносно одного не змінюється.',
+    'Відносно цього тіла пасажир змінює положення. Шукай тіло, що їде разом із ним.',
+    'Спокій і рух відносні: пасажир нерухомий відносно столика, але рухається відносно колії.'));
+  T.push(CH(5,'Ми кажемо: «Сонце сходить і заходить». Яке тіло тут є <b>тілом відліку</b>?',
+    ['Земля','Сонце','Місяць','зорі'],'Земля',
+    'Ми спостерігаємо Сонце з поверхні планети і відносно неї описуємо його рух по небу.',
+    'Відносно цього тіла Сонце не «сходить». Згадай, де стоїть спостерігач.',
+    'Відносно Землі, на якій ми стоїмо, здається, що Сонце рухається небом.'));
+  {
+    const v=pick([
+      ['Тест-пілот веде болід по <b>прямій ділянці</b> траси. Який це рух за формою траєкторії?','прямолінійний'],
+      ['Дрон облітає <b>кругову трасу</b>. Який це рух за формою траєкторії?','криволінійний']]);
+    T.push(CH(5,v[0],['прямолінійний','криволінійний','поступальний','коливальний'],v[1],
+      'Траєкторія — уявна лінія, яку описує тіло. За її формою розрізняють два види руху: прямолінійний і криволінійний.',
+      'Перевір форму траєкторії: пряма лінія чи крива?',
+      'За формою траєкторії рух буває прямолінійний або криволінійний.'));
+  }
+  {
+    const v=pick([
+      ['Маятник настінного годинника <b>гойдається туди-сюди</b>. Який це простий вид руху?','коливальний'],
+      ['Ліфт піднімається вертикально, і <b>всі його точки рухаються однаково</b>. Який це простий вид руху?','поступальний'],
+      ['Вентилятор <b>обертається навколо осі</b>. Який це простий вид руху?','обертальний']]);
+    T.push(CH(5,v[0],['поступальний','обертальний','коливальний','хімічний'],v[1],
+      'Три основні прості види руху: поступальний (усі точки тіла описують однакові траєкторії), обертальний і коливальний (рух туди-сюди).',
+      'Подумай, як рухаються точки тіла: однаково, по колах чи туди-сюди?',
+      'Прості види механічного руху: поступальний, обертальний і коливальний.'));
+  }
+  T.push(CH(5,'У якому завданні болід <b>можна вважати матеріальною точкою</b>?',
+    ['потрібно знайти шлях, який він проїхав за годину','потрібно знайти, на який кут він нахиляється на повороті','потрібно вивчити форму його кузова','потрібно розрахувати, як обертаються його колеса'],
+    'потрібно знайти шлях, який він проїхав за годину',
+    'Тіло вважають матеріальною точкою, коли його розмірами й формою в задачі можна знехтувати порівняно з відстанню, яку воно долає.',
+    'У цьому завданні форма й розміри боліда важливі, тому точкою його вважати не можна.',
+    'Чи вважати тіло матеріальною точкою, залежить від завдання, а не від розмірів тіла.'));
+  return T;
+}
+
+
+/* =====================================================================
+   ДВИГУН ГРИ (однаковий для всіх ігор курсу)
+   ===================================================================== */
+const S={phase:'start',player:{name:'',cls:''},tasks:[],queue:[],qi:0,msg:null,sound:false,startT:0,hiddenMs:0,hiddenAt:0,final:null,err:''};
+let audioCtx=null;
+function beep(f,d){ if(!S.sound)return; try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.frequency.value=f; g.gain.value=.05; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+d); }catch(e){} }
+
+function labik(mood){
+  const mouths={happy:'M22 41 Q32 50 42 41',oops:'M23 46 Q32 38 41 46',think:'M24 43 H40',wow:'M26 40 Q32 50 38 40'};
+  const eyeY=mood==='oops'?32:31;
+  return `<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+  <line x1="32" y1="6" x2="32" y2="14" stroke="#7fb7b0" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="6" r="4" fill="${mood==='oops'?'#e9a23b':'var(--teal)'}"/>
+  <rect x="3" y="28" width="6" height="13" rx="3" fill="var(--teal)"/><rect x="55" y="28" width="6" height="13" rx="3" fill="var(--teal)"/>
+  <rect x="9" y="14" width="46" height="40" rx="14" fill="#fff" stroke="var(--teal)" stroke-width="3"/>
+  <rect x="15" y="22" width="34" height="22" rx="9" fill="#e3f7f2"/>
+  <circle cx="25" cy="${eyeY}" r="4" fill="#0b3b45"/><circle cx="39" cy="${eyeY}" r="4" fill="#0b3b45"/>
+  <path d="${mouths[mood]||mouths.happy}" stroke="#0b3b45" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="19" cy="38" r="2.2" fill="#9be3d4"/><circle cx="45" cy="38" r="2.2" fill="#9be3d4"/>
+  </svg>`;
+}
+
+function initTask(t){
+  t.attempts=0;t.pts=0;t.st='ask';t.hintShown=false;t.ui={};
+  if(t.type==='choice'){t.options=shuffle(t.options);t.ui.bad=[];}
+  if(t.type==='given'){
+    t.parts=[];const re=/\[\[(.+?)\|(.+?)\]\]/g;let last=0,m;
+    while((m=re.exec(t.text))){ if(m.index>last)t.parts.push({text:t.text.slice(last,m.index)}); t.parts.push({frag:true,text:m[1],sym:m[2]}); last=re.lastIndex; }
+    if(last<t.text.length)t.parts.push({text:t.text.slice(last)});
+    t.ui={vals:{},find:'',open:-1,bad:[],findBad:false};
+  }
+  if(t.type==='classify'){t.ui={sel:{},bad:[]};}
+  if(t.type==='num'||t.type==='text'){t.ui={vals:[],bad:[],active:0};}
+}
+
+function startGame(){
+  S.tasks=buildTasks();S.tasks.forEach(initTask);
+  S.queue=S.tasks.map((_,i)=>i);S.qi=0;S.final=null;
+  S.startT=Date.now();S.hiddenMs=0;
+  S.msg={text:CFG.levels[S.tasks[0].lv].intro,mood:'happy',cls:''};
+  S.phase='play';render();
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden)S.hiddenAt=Date.now(); else if(S.hiddenAt){S.hiddenMs+=Date.now()-S.hiddenAt;S.hiddenAt=0;} });
+
+const cur=()=>S.tasks[S.queue[S.qi]];
+const totalMax=()=>S.tasks.length*3;
+const totalPts=()=>S.tasks.reduce((s,t)=>s+(t.pts||0),0);
+const doneCount=()=>S.tasks.filter(t=>t.st==='done'||t.st==='skipped').length;
+
+/* ---------------- ЕКРАНИ ---------------- */
+function topBar(){
+  return `<div class="topbar"><div class="dots"><i></i><i></i><i></i></div><div class="ttl">${esc(CFG.dept)} · ${esc(CFG.kind||'Справа')} ${esc(CFG.code)}</div><button class="snd" data-act="snd" aria-label="Звук" title="Звук">${S.sound?'🔊':'🔇'}</button></div>`;
+}
+function startView(){
+  return `<div class="tablet">${topBar()}<div class="body hero">
+    ${labik('happy').replace('width="64" height="64"','width="96" height="96"')}
+    <h1>${esc(CFG.kind||'Справа')} ${esc(CFG.code)}: ${esc(CFG.title)}</h1>
+    <p>${esc(CFG.lesson)}</p>
+    <p>Ти — молодший науковий співробітник, а я — робот Лабик. ${esc(CFG.pitch||'Допоможи мені відновити картину за слідами!')} Гра триває близько 15 хвилин, таймера немає. Завдання можна повторювати, поки не вийде.</p>
+    <label class="lbl" for="nm">Прізвище та ім’я</label>
+    <input class="inp" id="nm" autocomplete="name" value="${esc(S.player.name)}" placeholder="Наприклад, Коваль Олена">
+    <label class="lbl" for="cl">Клас</label>
+    <input class="inp" id="cl" autocomplete="off" value="${esc(S.player.cls)}" placeholder="Наприклад, 7-А">
+    <div class="err" id="err">${esc(S.err)}</div>
+    <div class="actions"><button class="btn" data-act="start">Почати гру</button></div>
+  </div></div>`;
+}
+
+function hud(){
+  const t=cur(),lv=CFG.levels[t.lv];
+  const pct=Math.round(doneCount()/S.tasks.length*100);
+  return `<div class="hud"><div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="hudrow"><span>Завдання ${doneCount()+(t.st==='ask'||t.st==='wrong'?1:0)} з ${S.tasks.length}</span><span class="pts">⭐ ${totalPts()} / ${totalMax()}</span></div></div>
+    <span class="chip">Рівень ${t.lv+1} з ${CFG.levels.length}<small>${esc(lv.name)} · ${esc(lv.theme)}</small></span>`;
+}
+
+function playView(){
+  const t=cur(),done=(t.st==='done'||t.st==='skipped');
+  const m=S.msg||{text:'',mood:'happy',cls:''};
+  let h=`<div class="tablet">${topBar()}<div class="body">${hud()}
+   <div class="labik">${labik(m.mood)}<div class="bubble ${m.cls||''}" aria-live="polite">${m.text}</div></div>
+   <div class="card ${t.shake?'shake':''}"><p class="q">${t.type==='given'?'Випиши «Дано» з протоколу. Торкайся виділених фрагментів.':(t.q||'')}</p>`;
+  if(t.fig)h+=`<div style="text-align:center;margin:0 0 10px">${t.fig}</div>`;
+  h+=taskBody(t,done);
+  if(t.hintShown)h+=`<div class="hintbox">💡 <b>Підказка:</b> ${t.hint}</div>`;
+  h+=`</div>`;
+  h+=actions(t,done);
+  h+=keyboard(t,done);
+  h+='</div></div>';
+  t.shake=false;
+  return h;
+}
+
+function taskBody(t,done){
+  const lock=done;let h='';
+  if(t.type==='choice'){
+    h+='<div class="opts">'+t.options.map((o,i)=>{
+      let c='opt'+(o.length<=2?' sym':'');if(t.ui.bad.includes(o))c+=' bad';if(done&&o===t.correct)c+=' good';
+      return `<button class="${c}" data-act="pick" data-i="${i}" ${lock||t.ui.bad.includes(o)?'disabled':''}>${esc(o)}</button>`;}).join('')+'</div>';
+  }
+  if(t.type==='text'){
+    const v=t.ui.vals[0]||'';
+    h+=`<div class="fl"><input class="fld ${t.ui.bad[0]?'bad':''} ${t.st==='done'?'good':''}" data-i="0" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(t.ph||'')}" value="${esc(t.st==='skipped'?t.reveal:v)}" ${lock?'readonly':''}></div>`;
+  }
+  if(t.type==='num'){
+    h+=t.fields.map((f,i)=>{
+      const v=t.ui.vals[i]||'';const bad=t.ui.bad[i];
+      return `<label class="fl"><span class="lab">${f.label}</span><input class="fld ${bad?'bad':''} ${t.st==='done'?'good':''}" data-i="${i}" inputmode="none" autocomplete="off" placeholder="число" value="${esc(t.st==='skipped'?fmt(f.ans):v)}" ${lock?'readonly':''}><span class="unit">${f.unit}</span></label>`;}).join('');
+  }
+  if(t.type==='given'){
+    const u=t.ui;
+    h+='<div class="gtext">'+t.parts.map((p,i)=>{
+      if(!p.frag)return esc(p.text);
+      const v=u.vals[i];const cls='frag'+(v?' set':'')+(u.open===i?' open':'')+(u.bad.includes(i)?' bad':'');
+      return `<button class="${cls}" data-act="frag" data-i="${i}" ${lock?'disabled':''}>${esc(p.text)}${v?`<em>${v==='—'?'не потрібне':esc(v)}</em>`:''}</button>`;}).join('')+'</div>';
+    if(u.open>=0&&!lock){
+      h+=`<div class="chooser"><p>Що це за відомість?</p><div class="chs">`+t.symbols.map(s=>`<button class="ch ${u.vals[u.open]===s?'on':''}" data-act="sym" data-s="${esc(s)}">${esc(s)}</button>`).join('')+`<button class="ch ${u.vals[u.open]==='—'?'on':''}" data-act="sym" data-s="—">не потрібне</button></div></div>`;
+    }
+    const lines=[];
+    t.parts.forEach((p,i)=>{const v=u.vals[i];if(p.frag&&v&&v!=='—')lines.push(v==='b = a'?'b = a':`${v} = ${p.text}`);});
+    h+=`<div class="dano"><b>Дано:</b>${lines.length?lines.map(l=>`<div class="ln">${esc(l)}</div>`).join(''):'<div class="ln empty">порожньо — торкнись фрагмента в тексті</div>'}
+      <div class="find ${u.findBad?'bad':''}"><b>Знайти:</b>${t.findOpts.map(s=>`<button class="ch ${u.find===s?'on':''}" data-act="find" data-s="${esc(s)}" ${lock?'disabled':''}>${esc(s)}</button>`).join('')}</div></div>`;
+  }
+  if(t.type==='classify'){
+    h+=t.items.map((it,i)=>`<div class="cl-row ${t.ui.bad.includes(i)?'bad':''}"><div class="nm">${esc(it.t)}</div><div class="seg">`+t.cats.map((c,ci)=>`<button class="${t.ui.sel[i]===ci?'on':''}" data-act="cls" data-r="${i}" data-c="${ci}" ${lock?'disabled':''}>${esc(c)}</button>`).join('')+'</div></div>').join('');
+  }
+  return h;
+}
+
+function actions(t,done){
+  let h='<div class="actions">';
+  if(done){
+    h+=`<button class="btn" data-act="next">${S.qi>=S.queue.length-1?'Завершити ▶':'Далі ▶'}</button>`;
+  }else{
+    if(t.type!=='choice')h+='<button class="btn" data-act="check">Перевірити</button>';
+    if(t.attempts>=1){
+      if(!t.hintShown)h+='<button class="btn warn" data-act="hint">💡 Підказка від Лабика</button>';
+      h+='<button class="btn sec" data-act="skip">Пропустити</button>';
+    }
+  }
+  return h+'</div>';
+}
+
+function keyboard(t,done){
+  if(done)return '';
+  if(t.type==='num')return `<div class="kbd num">${['7','8','9','4','5','6','1','2','3',',','0','⌫'].map(k=>`<button class="key ${k==='⌫'?'del':''}" data-k="${k}">${k}</button>`).join('')}</div>`;
+  if(t.type==='text')return `<div class="kbd sym">${t.keys.concat(['⌫']).map(k=>`<button class="key ${k==='⌫'?'del':''}" data-k="${k}">${k}</button>`).join('')}</div>`;
+  return '';
+}
+
+/* ---------------- ПЕРЕВІРКА ---------------- */
+function readInputs(t){
+  document.querySelectorAll('.fld').forEach(el=>{t.ui.vals[+el.dataset.i]=el.value;});
+}
+function evaluate(t){
+  if(t.type==='text'){
+    readInputs(t);const v=(t.ui.vals[0]||'').trim();
+    if(!v)return {empty:'Спершу введи відповідь.'};
+    const ok=t.accept(v);return ok?{ok:true}:{ok:false,why:t.wrong(v),bad:[true]};
+  }
+  if(t.type==='num'){
+    readInputs(t);
+    const nums=t.fields.map((f,i)=>parseNum(t.ui.vals[i]));
+    if(nums.every(n=>isNaN(n)))return {empty:'Спершу введи відповідь числом.'};
+    if(nums.some(n=>isNaN(n)))return {ok:false,why:'Заповни всі поля числами, наприклад 12 або 0,5.',bad:nums.map(n=>isNaN(n))};
+    const bad=t.fields.map((f,i)=>!close(nums[i],f.ans));
+    if(!bad.some(Boolean))return {ok:true};
+    let why=t.why;
+    if(t.fields.length===1&&t.traps){const tr=t.traps.find(p=>close(nums[0],p[0]));if(tr)why=tr[1];}
+    return {ok:false,why,bad};
+  }
+  if(t.type==='given'){
+    const u=t.ui;const bad=[];let any=false;
+    t.parts.forEach((p,i)=>{if(!p.frag)return;const got=u.vals[i];if(got)any=true;const want=p.sym==='-'?'—':p.sym;if((got||'—')!==want)bad.push(i);});
+    if(!any&&!u.find)return {empty:'Торкнись виділеного фрагмента в тексті й обери величину.'};
+    const findBad=u.find!==t.find;
+    if(!bad.length&&!findBad)return {ok:true};
+    return {ok:false,why:findBad&&!bad.length?'Дано майже готове, але перевір рядок «Знайти»: що саме питають у задачі?':t.why,bad,findBad};
+  }
+  if(t.type==='classify'){
+    const bad=[];
+    if(Object.keys(t.ui.sel).length<t.items.length)return {empty:'Обери групу для кожного об’єкта, а тоді перевіряй.'};
+    t.items.forEach((it,i)=>{if(t.ui.sel[i]!==it.c)bad.push(i);});
+    if(!bad.length)return {ok:true};
+    return {ok:false,why:t.why,bad};
+  }
+}
+function applyResult(t,r){
+  if(r.empty){S.msg={text:r.empty,mood:'think',cls:''};return;}
+  t.attempts++;
+  if(r.ok){
+    t.pts=Math.max(1,4-t.attempts);t.st='done';
+    const praise=pick(['Так!','Влучно!','Чудово!','Точно!','Є!']);
+    S.msg={text:`<b>${praise} +${t.pts} ${t.pts===1?'бал':t.pts===3?'бали':'бали'}.</b> ${t.ok||''}`,mood:'happy',cls:'ok'};
+    beep(660,.12);setTimeout(()=>beep(880,.15),130);
+  }else{
+    t.st='wrong';t.shake=true;
+    if(t.type==='num'||t.type==='text')t.ui.bad=r.bad||[];
+    if(t.type==='given'){t.ui.bad=r.bad;t.ui.findBad=r.findBad;}
+    if(t.type==='classify')t.ui.bad=r.bad;
+    S.msg={text:`<b>Поки ні.</b> ${r.why} ${t.hintShown?'':'Хочеш підказку?'}`,mood:'oops',cls:'bad'};
+    beep(220,.2);
+  }
+}
+function revealAnswer(t){
+  if(t.type==='given'){
+    t.parts.forEach((p,i)=>{if(p.frag)t.ui.vals[i]=p.sym==='-'?'—':p.sym;});
+    t.ui.find=t.find;t.ui.bad=[];t.ui.findBad=false;t.ui.open=-1;
+  }
+  if(t.type==='classify'){t.items.forEach((it,i)=>t.ui.sel[i]=it.c);t.ui.bad=[];}
+  if(t.type==='choice')return `Правильна відповідь: <b>${esc(t.correct)}</b>.`;
+  if(t.type==='text'||t.type==='num')return `Правильна відповідь: <b>${t.reveal}</b>.`;
+  if(t.type==='given')return 'Правильне «Дано» показано на екрані.';
+  return 'Правильні групи показано на екрані.';
+}
+
+/* ---------------- ПІДСУМОК ---------------- */
+function computeFinal(){
+  const L=CFG.levels.map((l,i)=>({i,name:l.name,pts:0,max:0,skipped:0}));
+  S.tasks.forEach(t=>{const l=L[t.lv];l.max+=3;l.pts+=t.pts||0;if(t.st==='skipped')l.skipped++;});
+  const used=L.filter(l=>l.max>0);
+  const weak=used.filter(l=>l.pts/l.max<0.7||l.skipped>0).sort((a,b)=>a.pts/a.max-b.pts/b.max||a.i-b.i).slice(0,2);
+  const pts=totalPts(),max=totalMax(),pct=Math.round(pts/max*100);
+  const fb=FEEDBACK.find(f=>pct>=f.min);
+  const skipped=S.tasks.filter(t=>t.st==='skipped').length;
+  const min=Math.max(0.1,(Date.now()-S.startT-S.hiddenMs)/60000);
+  S.final={L:used,weak,pts,max,pct,fb,phrase:pick(fb.phrases),skipped,time:Math.round(min*10)/10};
+}
+function formUrl(){
+  const f=S.final,e=CFG.entry;
+  const weakTxt=f.weak.length?f.weak.map(l=>l.name.replace(/[«»]/g,'')).join('; '):'Слабких місць не виявлено';
+  const q=(k,v)=>`&entry.${e[k]}=${encodeURIComponent(v)}`;
+  return CFG.formBase+q('name',S.player.name)+q('cls',S.player.cls)+q('code',CFG.code)+q('pts',f.pts)+q('max',f.max)+q('skipped',f.skipped)+q('time',fmt(f.time))+q('weak',weakTxt);
+}
+function finalView(){
+  const f=S.final;
+  let h=`<div class="tablet">${topBar()}<div class="body">
+    <div class="labik">${labik(f.fb.mood==='happy'?'wow':'think')}<div class="bubble ${f.pct>=65?'ok':''}"><b>${esc(f.fb.name)}.</b> ${esc(f.phrase)}</div></div>
+    <div class="card"><p class="score">${f.pts} <small>з ${f.max}</small></p><div class="pct">${f.pct} % · час гри ${fmt(f.time)} хв</div>`;
+  h+=f.L.map(l=>{const p=Math.round(l.pts/l.max*100),weak=l.pts/l.max<0.7||l.skipped>0;
+    return `<div class="lvrow ${weak?'weak':''}"><span>${esc(l.name)}</span><b style="text-align:right">${p} %</b><div class="bar"><i style="width:${p}%"></i></div></div>`;}).join('');
+  h+='</div><h2>Над чим попрацювати</h2>';
+  if(!f.weak.length)h+='<div class="good-li">Слабких місць не виявлено — так тримати!</div>';
+  else h+=f.weak.map(l=>`<div class="weak-li"><b>${esc(l.name)}</b>${esc(ADVICE[l.i])}</div>`).join('');
+  if(f.skipped)h+=`<div class="weak-li">Ти пропустив завдань: ${f.skipped}. Повернись до гри й спробуй їх ще раз — тепер із підказкою Лабика.</div>`;
+  h+=`<div class="actions"><a class="btn" href="${formUrl()}" target="_blank" rel="noopener">📨 Надіслати вчителю</a></div><div class="actions">`;
+  if(f.skipped)h+='<button class="btn warn" data-act="retry">Спробувати пропущені</button>';
+  h+='<button class="btn sec" data-act="again">Зіграти ще раз</button></div>';
+  h+='<p style="color:var(--muted);font-size:15px">Натисни «Надіслати вчителю» — відкриється форма з уже заповненими даними. Лишилося натиснути «Надіслати» у формі.</p></div></div>';
+  return h;
+}
+
+/* ---------------- РЕНДЕР І ПОДІЇ ---------------- */
+function render(){
+  const app=document.getElementById('app');
+  app.innerHTML=S.phase==='start'?startView():S.phase==='play'?playView():finalView();
+  if(S.phase==='play'){
+    const t=cur();const flds=document.querySelectorAll('.fld');
+    if(flds.length&&t.st!=='done'&&t.st!=='skipped'){
+      let i=0;for(let k=0;k<flds.length;k++){if(!flds[k].value){i=k;break;}if(k===flds.length-1)i=k;}
+      flds[t.ui.active!==undefined&&flds[t.ui.active]&&!flds[t.ui.active].value?t.ui.active:i].focus({preventScroll:true});
+    }
+  }
+}
+function toTop(){try{window.scrollTo({top:0})}catch(e){}}
+
+document.addEventListener('focusin',e=>{ if(e.target.classList&&e.target.classList.contains('fld')){const t=S.phase==='play'?cur():null;if(t&&t.ui)t.ui.active=+e.target.dataset.i;} });
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&S.phase==='play'){const t=cur();if(t&&(t.type==='text'||t.type==='num')&&t.st!=='done'&&t.st!=='skipped'&&e.target.classList.contains('fld')){e.preventDefault();doCheck();}} });
+document.addEventListener('mousedown',e=>{ if(e.target.closest&&e.target.closest('.kbd'))e.preventDefault(); });
+
+function doCheck(){const t=cur();const r=evaluate(t);applyResult(t,r);render();}
+
+document.addEventListener('click',e=>{
+  const kb=e.target.closest('[data-k]');
+  if(kb&&S.phase==='play'){
+    const t=cur();const flds=document.querySelectorAll('.fld');const el=flds[t.ui.active||0]||flds[0];if(!el)return;
+    const k=kb.dataset.k;
+    if(k==='⌫')el.value=el.value.slice(0,-1);
+    else{ if(t.type==='num'&&k===','&&el.value.indexOf(',')>=0)return; el.value+=k; }
+    t.ui.vals[+el.dataset.i]=el.value;el.focus({preventScroll:true});return;
+  }
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act;
+  if(act==='snd'){S.sound=!S.sound;if(S.sound)beep(520,.1);render();return;}
+  if(act==='start'){
+    const nm=document.getElementById('nm').value.trim(),cl=document.getElementById('cl').value.trim();
+    S.player={name:nm,cls:cl};
+    if(!nm||!cl){S.err='Впиши прізвище, ім’я та клас — і почнемо!';render();return;}
+    S.err='';startGame();return;
+  }
+  if(act==='again'){S.phase='start';S.err='';render();toTop();return;}
+  if(act==='retry'){
+    S.queue=S.tasks.map((t,i)=>t.st==='skipped'?i:-1).filter(i=>i>=0);S.qi=0;
+    S.queue.forEach(i=>{const t=S.tasks[i];const keep=t.type;const old=t;initTask(t);t.attempts=1;t.hintShown=true;t.st='wrong';});
+    S.msg={text:'Повертаємось до пропущених. Цього разу з підказкою — вона вже на екрані!',mood:'happy',cls:''};
+    S.phase='play';render();toTop();return;
+  }
+  const t=S.phase==='play'?cur():null;if(!t)return;
+  if(act==='pick'){
+    const v=t.options[+b.dataset.i];
+    if(v===t.correct)applyResult(t,{ok:true});
+    else{t.ui.bad.push(v);applyResult(t,{ok:false,why:t.why});}
+    render();return;
+  }
+  if(act==='check'){doCheck();return;}
+  if(act==='hint'){t.hintShown=true;S.msg={text:'Ось моя підказка. Подумай ще раз!',mood:'think',cls:''};render();return;}
+  if(act==='skip'){
+    t.pts=0;t.st='skipped';const r=revealAnswer(t);
+    S.msg={text:`Пропускаємо — це нормально. ${r} Згодом можна повернутися до цього завдання.`,mood:'think',cls:''};
+    render();return;
+  }
+  if(act==='next'){
+    const prevLv=t.lv;
+    if(S.qi>=S.queue.length-1){computeFinal();S.phase='final';render();toTop();return;}
+    S.qi++;const n=cur();
+    S.msg=(n.lv!==prevLv&&n.st==='ask')?{text:CFG.levels[n.lv].intro,mood:'happy',cls:''}:{text:n.st==='wrong'?'Спробуй ще раз — підказка вже є.':pick(['Наступний доказ!','Іде далі розслідування!','Ще один слід — перевіряємо!']),mood:'happy',cls:''};
+    render();toTop();return;
+  }
+  if(act==='frag'){const i=+b.dataset.i;t.ui.open=t.ui.open===i?-1:i;render();return;}
+  if(act==='sym'){if(t.ui.open>=0){t.ui.vals[t.ui.open]=b.dataset.s;t.ui.open=-1;t.ui.bad=[];t.ui.findBad=false;}render();return;}
+  if(act==='find'){t.ui.find=b.dataset.s;t.ui.findBad=false;render();return;}
+  if(act==='cls'){t.ui.sel[+b.dataset.r]=+b.dataset.c;t.ui.bad=t.ui.bad.filter(x=>x!==+b.dataset.r);render();return;}
+});
+
+/* застосувати колір-акцент відділу */
+document.documentElement.style.setProperty('--accent',CFG.accent);
+document.documentElement.style.setProperty('--accent-soft',CFG.accentSoft);
+window.__lab={S,cur,evaluate,applyResult,render,buildTasks};
+render();
+</script>
+</body>
+</html>

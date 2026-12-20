@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7-17 · Тест-пілот: узагальнення</title>
+<style>
+:root{
+  --accent:#5c6b7a;      /* колір-акцент відділу (задається в CFG) */
+  --accent-soft:#eef1f4;
+  --teal:#12a594;
+  --teal-dark:#0b7d71;
+  --mint:#e3f7f2;
+  --mint-line:#bfe9df;
+  --ink:#16323a;
+  --muted:#5d7178;
+  --ok:#1f9d6b;
+  --ok-soft:#dff5ea;
+  --bad:#d64545;
+  --bad-soft:#fde8e8;
+  --gold:#f2b705;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{max-width:620px;margin:0 auto;padding:10px}
+.tablet{background:linear-gradient(#fff,#f6fffc);border:2px solid var(--mint-line);border-radius:22px;box-shadow:0 6px 24px rgba(18,165,148,.10);overflow:hidden}
+.topbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--mint);border-bottom:2px solid var(--mint-line);font-size:14px;color:var(--teal-dark);font-weight:600}
+.topbar .dots{display:flex;gap:5px}
+.topbar .dots i{width:9px;height:9px;border-radius:50%;background:var(--teal);opacity:.55}
+.topbar .dots i:nth-child(2){background:var(--accent)}
+.topbar .dots i:nth-child(3){background:var(--gold)}
+.topbar .ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snd{border:2px solid var(--mint-line);background:#fff;border-radius:12px;min-width:44px;min-height:36px;font-size:18px}
+.body{padding:12px}
+.hud{margin-bottom:10px}
+.bar{height:12px;border-radius:8px;background:#e4ecee;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:8px;transition:width .4s}
+.hudrow{display:flex;justify-content:space-between;font-size:15px;margin-top:5px;color:var(--muted);font-weight:600}
+.hudrow .pts{color:var(--ink)}
+.chip{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;margin-bottom:8px}
+.chip small{font-weight:500;opacity:.9;margin-left:6px}
+.labik{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.labik svg{flex:0 0 64px}
+.bubble{flex:1;background:var(--mint);border:2px solid var(--mint-line);border-radius:6px 16px 16px 16px;padding:9px 12px;font-size:16px}
+.bubble.ok{background:var(--ok-soft);border-color:#a5dfc4}
+.bubble.bad{background:var(--bad-soft);border-color:#f2b7b7}
+.card{background:#fff;border:2px solid var(--mint-line);border-radius:16px;padding:14px;margin-bottom:10px}
+.q{font-size:18px;font-weight:600;margin:0 0 12px}
+.hintbox{background:#fff8dc;border:2px solid #f2dc86;border-radius:12px;padding:8px 12px;margin-top:10px;font-size:16px}
+.opts{display:grid;gap:8px}
+.opt{min-height:52px;text-align:left;padding:10px 14px;border:2px solid var(--mint-line);border-radius:14px;background:#fff;font-size:17px;font-weight:600}
+.ch.sym{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:22px}
+.opt.sym{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:22px}
+.opt:active{background:var(--mint)}
+.opt.bad{background:var(--bad-soft);border-color:var(--bad);color:#8a2323}
+.opt.good{background:var(--ok-soft);border-color:var(--ok);color:#0e6b45}
+.opt[disabled]{cursor:default}
+.fl{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.fl .lab{font-size:18px;font-weight:700;min-width:48px}
+.fld{flex:1;min-width:120px;min-height:52px;font:inherit;font-size:20px;font-weight:600;border:2px solid var(--mint-line);border-radius:14px;padding:8px 12px;background:#fff;color:var(--ink)}
+.fld:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(18,165,148,.18)}
+.fld.good{border-color:var(--ok);background:var(--ok-soft)}
+.fld.bad{border-color:var(--bad);background:var(--bad-soft)}
+.unit{font-size:18px;font-weight:700;color:var(--muted)}
+.kbd{display:grid;gap:6px;margin-top:8px}
+.kbd.num{grid-template-columns:repeat(3,1fr)}
+.kbd.sym{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
+.key{min-height:50px;border:2px solid var(--mint-line);border-radius:12px;background:#fff;font-size:20px;font-weight:700}
+.key:active{background:var(--mint)}
+.key.del{background:var(--accent-soft)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1;min-height:52px;border:0;border-radius:14px;padding:10px 16px;font-size:17px;font-weight:700;background:var(--teal);color:#fff;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:active{filter:brightness(.92)}
+.btn.sec{background:#fff;color:var(--ink);border:2px solid var(--mint-line)}
+.btn.warn{background:#fff8dc;color:#6b5300;border:2px solid #f2dc86}
+.btn.acc{background:var(--accent)}
+.btn[disabled]{opacity:.5}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.gtext{font-size:18px;line-height:1.9}
+.frag{font:inherit;font-weight:700;border:2px dashed var(--accent);background:var(--accent-soft);border-radius:10px;padding:2px 8px;margin:0 1px;cursor:pointer}
+.frag em{font-style:normal;font-size:14px;background:var(--accent);color:#fff;border-radius:8px;padding:0 6px;margin-left:6px}
+.frag.set{border-style:solid}
+.frag.open{box-shadow:0 0 0 3px rgba(18,165,148,.35)}
+.frag.bad{border-color:var(--bad);background:var(--bad-soft)}
+.chooser{background:var(--mint);border:2px solid var(--mint-line);border-radius:14px;padding:10px;margin:10px 0}
+.chooser p{margin:0 0 8px;font-weight:600;font-size:16px}
+.chs{display:flex;flex-wrap:wrap;gap:8px}
+.ch{min-height:46px;min-width:56px;padding:6px 14px;border:2px solid var(--mint-line);border-radius:12px;background:#fff;font-size:19px;font-weight:700}
+.ch.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.dano{border:2px solid var(--accent);border-radius:14px;padding:10px 14px;margin-top:10px;background:#fff}
+.dano b{color:var(--accent)}
+.dano .ln{font-size:18px;font-weight:600;min-height:26px}
+.dano .ln.empty{color:var(--muted);font-weight:400;font-size:16px}
+.dano .find{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:2px dashed var(--mint-line)}
+.dano .find.bad{outline:2px solid var(--bad);border-radius:10px}
+.cl-row{padding:8px 0;border-bottom:1px dashed var(--mint-line)}
+.cl-row:last-child{border:0}
+.cl-row.bad{background:var(--bad-soft);border-radius:10px;padding:8px}
+.cl-row .nm{font-size:18px;font-weight:700;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{min-height:46px;border:2px solid var(--mint-line);border-radius:12px;background:#fff;font-size:15px;font-weight:600;padding:4px}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.hero{text-align:center;padding:8px 0}
+.hero h1{font-size:24px;margin:6px 0}
+.hero p{margin:6px 0;color:var(--muted)}
+.inp{width:100%;min-height:52px;font:inherit;font-size:18px;border:2px solid var(--mint-line);border-radius:14px;padding:8px 12px;margin:6px 0}
+.inp:focus{outline:none;border-color:var(--teal)}
+.lbl{display:block;text-align:left;font-weight:700;margin-top:8px}
+.err{color:var(--bad);font-weight:600;min-height:22px;text-align:left}
+.score{font-size:44px;font-weight:800;text-align:center;margin:0;color:var(--accent)}
+.score small{font-size:20px;color:var(--muted);font-weight:600}
+.pct{text-align:center;color:var(--muted);font-weight:700;margin-bottom:8px}
+.lvrow{display:grid;grid-template-columns:1fr 52px;gap:4px 8px;align-items:center;font-size:15px;margin:6px 0}
+.lvrow .bar{grid-column:1/3;height:9px}
+.lvrow .bar i{background:var(--teal)}
+.lvrow.weak .bar i{background:var(--gold)}
+.weak-li{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff8dc;border:2px solid #f2dc86}
+.weak-li b{display:block}
+.good-li{padding:10px 12px;border-radius:12px;background:var(--ok-soft);border:2px solid #a5dfc4;font-weight:600}
+h2{font-size:19px;margin:14px 0 6px}
+@media (min-width:600px){#app{padding:18px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =====================================================================
+   НАЛАШТУВАННЯ ГРИ (для кожної гри змінюється лише цей блок і buildTasks)
+   ===================================================================== */
+const CFG = {
+ "code": "7-17",
+ "kind": "Місія",
+ "dept": "Відділ руху",
+ "title": "Тест-пілот: узагальнення",
+ "pitch": "Допоможи мені повторити все про механічний рух перед підсумковими випробуваннями!",
+ "lesson": "Узагальнення. Механічний рух",
+ "accent": "#2f6fd6",
+ "accentSoft": "#e8f0fc",
+ "formBase": "https://docs.google.com/forms/d/e/1FAIpQLScO4ccUCfzuRdQJUnVLKE1gHmpY5YWoLGqWQEEVCmKkpIqQPA/viewform?usp=pp_url",
+ "entry": {
+  "name": "922474693",
+  "cls": "279470453",
+  "code": "917266040",
+  "pts": "1300881814",
+  "max": "1293970356",
+  "skipped": "919683919",
+  "time": "1442015616",
+  "weak": "786818431"
+ },
+ "levels": [
+  {
+   "name": "Позначення, одиниці, формули",
+   "theme": "Стартова картотека",
+   "intro": "Ласкаво просимо у Відділ руху! Перевіримо позначення, одиниці та формули."
+  },
+  {
+   "name": "«Дано»",
+   "theme": "Бриф польоту",
+   "intro": "Бриф перед польотом. Торкайся фрагментів тексту й обирай величину. Не всі дані з брифу потрібні для розрахунку!"
+  },
+  {
+   "name": "Переведення в СІ",
+   "theme": "Телеметрія",
+   "intro": "Датчики видають дані в різних одиницях. Переведи їх у СІ, щоб формули спрацювали."
+  },
+  {
+   "name": "Розрахунки за формулою",
+   "theme": "Розрахунки траси",
+   "intro": "Узагальнення: два кроки з усієї теми."
+  },
+  {
+   "name": "Підстановка формул",
+   "theme": "Маршрутний ланцюжок",
+   "intro": "Розбір усієї теми: рух, швидкість, період, графіки."
+  },
+  {
+   "name": "Логіка і явища",
+   "theme": "Розбір польотів",
+   "intro": "Розбір польотів: подумай, що відбувається з тілом і чому."
+  }
+ ]
+};
+/* Поради «Над чим попрацювати» — загальні для всього курсу */
+const ADVICE = {
+  0:'Повтори позначення, одиниці та формули теми. Випиши їх на картку й перевір себе, закривши одну колонку.',
+  1:'Тренуйся виписувати «Дано»: шукай у тексті числа з одиницями та слова-підказки — назву речовини, «з місця», «зупинився».',
+  2:'Попрацюй над переведенням у СІ: пам’ятай префікси (к = 1000, с = 0,01, м = 0,001) і що 1 год = 3600 с.',
+  3:'Спочатку запиши формулу, потім вирази невідому величину і лише тоді підставляй числа з одиницями.',
+  4:'Шукай ланцюжок: яку величину треба знайти спершу, щоб використати її в головній формулі?',
+  5:'Спостерігаючи явище, питай себе: що змінилося, чому і яка фізична величина за це відповідає?'
+};
+
+/* Відгуки за рівнями (по дві фрази, гра обирає одну) */
+const FEEDBACK = [
+  {min:85, name:'Високий рівень', mood:'happy', phrases:[
+    'Блискуча робота, науковцю! Ти впевнено володієш формулами й одиницями і розумієш, як працюють явища. Спробуй пояснити цю тему однокласнику — так знання закріпляться ще міцніше.',
+    'Чудовий результат! Ти уважно аналізуєш умову і точно рахуєш. Наступний крок — шукай цю фізику навколо себе в житті.']},
+  {min:65, name:'Достатній рівень', mood:'happy', phrases:[
+    'Добра робота! Основа теми в тебе вже є. Переглянь завдання, де знадобилися підказки, і наступного разу спробуй без них.',
+    'Ти на правильному шляху! Ще трохи практики — і результат буде високим.']},
+  {min:40, name:'Середній рівень', mood:'think', phrases:[
+    'Ти вже багато чого зрозумів, і це важливо! Деякі завдання поки складні — це нормальна частина навчання. Повтори матеріал і зіграй ще раз: побачиш, як зростуть бали.',
+    'Гарний старт! Зверни увагу, на яких рівнях було найбільше помилок, і саме їх повтори. Лабик вірить у тебе!']},
+  {min:0, name:'Початковий рівень', mood:'think', phrases:[
+    'Дякую, що не здався і дійшов до кінця! Кожна спроба наближає тебе до розуміння. Перечитай параграф, випиши формули й позначення і спробуй ще раз. Можеш звернутися до вчителя з питанням.',
+    'Кожен великий науковець починав із помилок! Почни з позначень і формул — коли вони запам’ятаються, задачі стануть набагато легшими.']}
+];
+
+/* ===================== ДОПОМІЖНІ ФУНКЦІЇ ===================== */
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const r6=n=>+(+n).toFixed(6);
+const fmt=n=>String(r6(n)).replace('.',',');
+const parseNum=s=>{s=String(s==null?'':s).trim().replace(/\s+/g,'').replace(',','.').replace(/[−–—]/g,'-');return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const permute=a=>a.length<=1?[a]:a.flatMap((x,i)=>permute(a.slice(0,i).concat(a.slice(i+1))).map(p=>[x].concat(p)));
+const close=(v,ans)=>Math.abs(v-ans)<=Math.max(1e-9,Math.abs(ans)*0.005);
+
+/* нормалізація текстових відповідей */
+function normF(s){
+  return String(s).replace(/\s+/g,'')
+    .replace(/[аА]/g,m=>m==='а'?'a':'A').replace(/[сС]/g,m=>m==='с'?'c':'C')
+    .replace(/[ТтТ]/g,m=>m==='Т'?'T':m).replace(/Н/g,'N').replace(/ν/g,'n').replace(/υ/g,'v').replace(/[*×∙•⋅xхХ.]/g,'·');
+}
+function normU(s){
+  s=String(s).replace(/\s+/g,'').toLowerCase().replace(/m/g,'м').replace(/\^?3$/,'³').replace(/\^?2$/,'²');
+  return s;
+}
+function formulaTask(lhs,parts){
+  const ok=new Set();
+  permute(parts).forEach(p=>{ok.add(lhs+'='+p.join('·'));ok.add(lhs+'='+p.join(''));});
+  return v=>ok.has(normF(v));
+}
+
+/* =====================================================================
+   ЗАВДАННЯ ГРИ (генеруються щоразу заново — числа змінюються)
+   Типи: choice, text, num, given, classify
+   ===================================================================== */
+const CONV=[
+  {g:0,from:'км',to:'м',f:1000,vals:[0.5,1.2,2.5,3,0.75],
+   hint:'1 км = 1000 м. З кілометрів у метри — множимо на 1000.',
+   why:'Перевір префікс: «кіло» — це тисяча.',trap:(v,x)=>[[x*100,'1 км — це 1000 м, а не 100 м.']]},
+  {g:0,from:'см',to:'м',f:0.01,vals:[45,120,250,75,8],
+   hint:'1 м = 100 см. З сантиметрів у метри — ділимо на 100.',
+   why:'Перевір префікс: «санти» — це сота частина метра.',trap:(v,x)=>[[x/10,'1 м = 100 см, тому ділимо на 100, а не на 10.'],[x/1000,'Ділити на 1000 треба для міліметрів, а тут сантиметри.']]},
+  {g:0,from:'мм',to:'м',f:0.001,vals:[5,12,350,45,2500],
+   hint:'1 м = 1000 мм. З міліметрів у метри — ділимо на 1000.',
+   why:'Перевір префікс: «мілі» — це тисячна частина.',trap:(v,x)=>[[x/100,'1 м = 1000 мм, тому ділимо на 1000, а не на 100.']]},
+  {g:1,from:'см<sup>2</sup>',to:'м<sup>2</sup>',f:0.0001,vals:[500,2500,40,120,8000],
+   hint:'Площа має два виміри: 1 м² = 100 см · 100 см = 10 000 см². Ділимо на 10 000.',
+   why:'Для площі множник «в квадраті»: подумай, скільки см² у 1 м².',trap:(v,x)=>[[x/100,'Для площі ділити на 100 замало: 1 м² = 100 · 100 см².'],[x/1000,'Для площі треба ділити на 10 000.']]},
+  {g:1,from:'дм<sup>3</sup>',to:'м<sup>3</sup>',f:0.001,vals:[5,250,40,1500,800],
+   hint:'Об’єм має три виміри: 1 м³ = 10 · 10 · 10 дм³ = 1000 дм³. Ділимо на 1000.',
+   why:'Для об’єму множник «в кубі»: подумай, скільки дм³ у 1 м³.',trap:(v,x)=>[[x/10,'1 м = 10 дм, але для об’єму рахуємо в кубі: 10 · 10 · 10.'],[x/100,'Для об’єму треба ділити на 1000.']]},
+  {g:2,from:'хв',to:'с',f:60,vals:[3,5,12,20,45],
+   hint:'1 хв = 60 с. З хвилин у секунди — множимо на 60.',
+   why:'У хвилині не 100 секунд. Згадай, скільки їх насправді.',trap:(v,x)=>[[x*100,'У хвилині 60 с, а не 100 с.'],[x/60,'Ти поділив на 60 — а з хвилин у секунди треба множити.']]},
+  {g:2,from:'год',to:'с',f:3600,vals:[0.5,2,1.5,0.25],
+   hint:'1 год = 60 хв = 60 · 60 с = 3600 с. Множимо на 3600.',
+   why:'Година — це 60 хвилин, а кожна хвилина — 60 секунд.',trap:(v,x)=>[[x*60,'Це лише хвилини! Помнож ще раз на 60, щоб отримати секунди.'],[x*100,'У годині не 100, а 3600 секунд.']]},
+  {g:3,from:'г',to:'кг',f:0.001,vals:[250,50,1200,75,500],
+   hint:'1 кг = 1000 г. З грамів у кілограми — ділимо на 1000.',
+   why:'Перевір префікс: «кіло» — це тисяча грамів.',trap:(v,x)=>[[x/100,'У 1 кг тисяча грамів, а не сто.']]},
+  {g:3,from:'мл',to:'л',f:0.001,vals:[250,1500,40,500,75],
+   hint:'1 л = 1000 мл. З мілілітрів у літри — ділимо на 1000.',
+   why:'Перевір префікс: «мілі» — це тисячна частина.',trap:(v,x)=>[[x/100,'У 1 л тисяча мілілітрів, а не сто.']]}
+];
+
+
+const IDS=['km','cm','mm','cm2','dm3','min','h','g','ml'];
+CONV.forEach((c,i)=>c.id=IDS[i]);
+CONV.push(
+ {g:1,id:'l',from:'л',to:'м<sup>3</sup>',f:0.001,vals:[5,20,150,2,40],
+  hint:'1 л = 1 дм³ = 0,001 м³ (у 1 м³ — 1000 л). З літрів у м³ — ділимо на 1000.',
+  why:'У кубічному метрі 1000 літрів. Тому число ділимо на 1000.',
+  trap:(c,x)=>[[x/100,'У 1 м³ — 1000 л, а не 100 л.'],[x*1000,'Навпаки: з літрів у м³ треба ділити, а не множити.']]},
+ {g:1,id:'ml3',from:'мл',to:'м<sup>3</sup>',f:0.000001,vals:[250,500,1500,40,2000],
+  hint:'1 мл = 1 см³, а в 1 м³ — 1 000 000 см³. З мілілітрів у м³ — ділимо на 1 000 000.',
+  why:'Спочатку мл → л (÷1000), потім л → м³ (÷1000). Разом ділимо на 1 000 000.',
+  trap:(c,x)=>[[x/1000,'Це літри або м³ ділені лише раз. Треба поділити ще на 1000.'],[x/100000,'У 1 м³ — мільйон мілілітрів: 1 000 000.']]},
+ {g:5,id:'mN',from:'мН',to:'Н',f:0.001,vals:[250,1500,40,500,75],
+  hint:'1 Н = 1000 мН. З міліньютонів у ньютони — ділимо на 1000.',
+  why:'Префікс «мілі» — це тисячна частка.',trap:(c,x)=>[[x/100,'У 1 Н тисяча мН, а не сто.'],[x*1000,'Навпаки: з мН у Н треба ділити, а не множити.']]},
+ {g:5,id:'kN',from:'кН',to:'Н',f:1000,vals:[0.5,1.2,2.5,3,0.75],
+  hint:'1 кН = 1000 Н. З кілоньютонів у ньютони — множимо на 1000.',
+  why:'Префікс «кіло» — це тисяча.',trap:(c,x)=>[[x*100,'1 кН — це 1000 Н, а не 100 Н.'],[x/1000,'Навпаки: з кН у Н треба множити.']]},
+ {g:5,id:'kNm',from:'кН/м',to:'Н/м',f:1000,vals:[0.2,1.5,2,0.5,3],
+  hint:'1 кН/м = 1000 Н : 1 м = 1000 Н/м. Множимо на 1000.',
+  why:'«Кіло» — це тисяча ньютонів, метр залишається.',trap:(c,x)=>[[x*100,'У кілоньютоні 1000 Н, а не 100 Н.'],[x/1000,'Навпаки: з кН/м у Н/м треба множити.']]},
+ {g:6,id:'gcm3',from:'г/см<sup>3</sup>',to:'кг/м<sup>3</sup>',f:1000,vals:[0.8,2.7,7.8,1.2,0.9,11.3],
+  hint:'1 г/см³ = 1000 кг/м³. З г/см³ у кг/м³ — множимо на 1000.',
+  why:'1 кг = 1000 г, а 1 м³ = 1 000 000 см³. Разом число множимо на 1000.',trap:(c,x)=>[[x/1000,'Навпаки: з г/см³ у кг/м³ множимо на 1000.'],[x*100,'Множити треба на 1000, а не на 100.']]},
+ {g:6,id:'kgm3',from:'кг/м<sup>3</sup>',to:'г/см<sup>3</sup>',f:0.001,vals:[2700,7800,1000,900,800,8900],
+  hint:'1 кг/м³ = 0,001 г/см³. З кг/м³ у г/см³ — ділимо на 1000.',
+  why:'Число в г/см³ у тисячу разів менше, ніж у кг/м³.',trap:(c,x)=>[[x*1000,'Навпаки: з кг/м³ у г/см³ ділимо на 1000.'],[x/100,'Ділити треба на 1000, а не на 100.']]},
+ {g:4,id:'kmh',from:'км/год',to:'м/с',f:1/3.6,vals:[18,36,54,72,90,108,144],
+  hint:'1 км/год = 1000 м : 3600 с = 1 : 3,6 м/с. З км/год у м/с — ділимо на 3,6.',
+  why:'1 км = 1000 м, 1 год = 3600 с. Тому число ділимо на 3,6.',
+  trap:(c,x)=>[[x*3.6,'Навпаки: з км/год у м/с треба ділити на 3,6, а не множити.'],[x/60,'Ділення на 60 — це лише хвилини. Потрібно ділити на 3,6.']]},
+ {g:4,id:'kmmin',from:'км/хв',to:'м/с',f:1000/60,vals:[0.3,0.6,0.9,1.2,1.5],
+  hint:'1 км/хв = 1000 м : 60 с. Кілометри — у метри (×1000), хвилини — у секунди (÷60).',
+  why:'Треба перевести і кілометри в метри, і хвилини в секунди.',
+  trap:(c,x)=>[[x*1000,'Ти перевів кілометри в метри, але хвилини в секунди не переведені: ще ділимо на 60.'],[x/60,'Ти перевів лише хвилини, а кілометри в метри — ні: множимо ще на 1000.']]}
+);
+/* вибір чотирьох різних переведень: довжина, площа/об’єм, час, маса/об’єм (якщо дозволено) */
+function pickConvs(allowed){
+  const A=CONV.filter(c=>allowed.includes(c.id)),res=[];
+  let gs=shuffle([0,1,2,3,4,5,6]);
+  const top=gs.filter(g=>g>=5&&A.some(c=>c.g===g));
+  gs=gs.filter(g=>!top.includes(g));
+  if(!top.length&&gs.includes(4)){gs.splice(gs.indexOf(4),1);gs.unshift(4);}
+  gs=top.concat(gs);
+  gs.forEach(g=>{if(res.length<4){const p=A.filter(c=>c.g===g);if(p.length)res.push(pick(p));}});
+  while(res.length<4){const p=A.filter(c=>!res.includes(c));if(!p.length)break;res.push(pick(p));}
+  return res;
+}
+function convTasks(T,lv,allowed){
+  pickConvs(allowed).forEach(c=>{
+    const x=pick(c.vals),ans=r6(x*c.f);
+    T.push({lv,type:'num',
+      q:`Переведи <b>${fmt(x)} ${c.from}</b> у ${c.to}.`,
+      fields:[{label:`${fmt(x)} ${c.from} =`,unit:c.to,ans}],
+      traps:c.trap(c,x).map(p=>[r6(p[0]),p[1]]),
+      hint:c.hint,why:c.why,reveal:`${fmt(ans)} ${c.to}`,
+      ok:`${fmt(x)} ${c.from} = ${fmt(ans)} ${c.to}`});
+  });
+}
+const GWHY='Червоним позначено фрагменти, де щось не так. Яка це величина і чи потрібна вона для шуканої?';
+/* завдання «Дано» */
+function GIVEN(text,symbols,find,hint,ok,why){
+  const fo=['S','V','m','t','C'];if(!fo.includes(find))fo.push(find);
+  return {lv:1,type:'given',text,symbols,find,findOpts:fo.slice(0,4).includes(find)?fo.slice(0,4):fo.slice(0,3).concat([find]),hint,why:why||GWHY,ok};
+}
+/* завдання з вибором відповіді */
+function CH(lv,q,options,correct,hint,why,ok){return {lv,type:'choice',q,options,correct,hint,why,ok};}
+/* розподіл на тіла, речовини, явища */
+function classifyTask(){
+  const pool=[['body',['слон','олівець','яблуко','мильна бульбашка','пір’їна','Сонце','лінійка','крапля']],
+              ['sub',['вода','лід','алюміній','пісок','пластилін','клей','мідь','повітря']],
+              ['ph',['блискавка','кипіння','веселка','грім','дощ','землетрус','плавлення','горіння']]];
+  const items=[];
+  pool.forEach((p,ci)=>shuffle(p[1]).slice(0,2).forEach(n=>items.push({t:n,c:ci})));
+  return {lv:5,type:'classify',
+    q:'Розподіл знахідки: до чого належить кожен об’єкт?',
+    cats:['Фізичне тіло','Речовина','Фізичне явище'],items:shuffle(items),
+    hint:'Тіло має форму й розміри (слон, олівець). Речовина — це матеріал, з якого воно зроблене (вода, алюміній). Явище — щось відбувається, зміна (кипіння, блискавка).',
+    why:'Червоним позначено рядки з помилкою. Подумай: це предмет, матеріал чи процес?',
+    ok:'Тіло, речовина, явище — три різні речі.'};
+}
+/* шкала мензурки: підписані відмітки lo і hi, div поділок між ними, рівень рідини на відмітці lvl (індекс від lo) */
+function scaleSVG(lo,hi,div,unit,lvl){
+  const C=(hi-lo)/div,n=div+3,H=150,top=16,step=H/(n-1),x0=40,x1=96;
+  const y=i=>top+H-(i+1)*step;
+  let s=`<svg viewBox="0 0 220 ${H+top+16}" width="220" role="img" aria-label="Шкала мензурки" style="max-width:100%;height:auto">`;
+  if(lvl!=null)s+=`<rect x="${x0}" y="${y(lvl)}" width="${x1-x0}" height="${top+H+6-y(lvl)}" fill="#a6dcf5"/>`;
+  s+=`<path d="M${x0} ${top-6} V${top+H+6} H${x1} V${top-6}" fill="none" stroke="#5c6b7a" stroke-width="3" stroke-linejoin="round"/>`;
+  for(let i=-1;i<=div+1;i++){
+    const major=(i===0||i===div);
+    s+=`<line x1="${x1}" y1="${y(i)}" x2="${x1+(major?16:10)}" y2="${y(i)}" stroke="#16323a" stroke-width="${major?2.5:1.5}"/>`;
+    if(major)s+=`<text x="${x1+22}" y="${y(i)+5}" font-size="15" font-weight="700" fill="#16323a">${fmt(lo+i*C)} ${unit}</text>`;
+  }
+  return s+'</svg>';
+}
+
+/* ===== Бібліотека завдань теми «Механічний рух» (спільна для 7-06…7-18) ===== */
+const PI=3.14, BL='#2f6fd6', OR='#e07b00';
+const NUMT=(lv,q,fields,traps,hint,why,reveal,ok,fig)=>({lv,type:'num',q,fields,traps:(traps||[]).map(p=>[r6(p[0]),p[1]]),hint,why,reveal,ok,fig});
+const GV=(text,symbols,find,findOpts,hint,ok)=>Object.assign(GIVEN(text,symbols,find,hint,ok),{findOpts});
+const pickIds=(a,n)=>shuffle(a).slice(0,n);
+const spd=()=>pick([2,3,4,5,6,8,10,12,15,20]);
+const tim=()=>pick([2,3,4,5,6,8,10,12,15]);
+const OBJ=()=>pick(['Болід','Дрон','Робот-тягач']);
+const VERB={'Болід':'проїхав','Дрон':'пролетів','Робот-тягач':'проїхав'};
+const qint=x=>Number.isInteger(r6(x*4));
+
+/* ---------- графіки ---------- */
+function plotSVG(o){
+  const W=340,H=o.h||230,L=46,Rm=14,Tm=18,Bm=44,pw=W-L-Rm,ph=H-Tm-Bm;
+  const X=x=>L+x/o.xmax*pw,Y=y=>Tm+ph-y/o.ymax*ph;
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:420px;height:auto;display:block;margin:6px auto" role="img" aria-label="${o.aria||'Графік'}"><rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="#fff"/>`;
+  for(let x=0;x<=o.xmax+1e-9;x+=o.xs)s+=`<line x1="${X(x)}" y1="${Tm}" x2="${X(x)}" y2="${Tm+ph}" stroke="#dbe7ea"/><text x="${X(x)}" y="${Tm+ph+17}" text-anchor="middle" font-size="12" fill="#16323a">${x}</text>`;
+  for(let y=0;y<=o.ymax+1e-9;y+=o.ys)s+=`<line x1="${L}" y1="${Y(y)}" x2="${L+pw}" y2="${Y(y)}" stroke="#dbe7ea"/><text x="${L-7}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="#16323a">${y}</text>`;
+  if(o.fill)s+=`<polygon points="${o.fill.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="rgba(47,111,214,.2)"/>`;
+  s+=`<path d="M${L} ${Tm-8} V${Tm+ph} H${L+pw+6}" stroke="#16323a" stroke-width="2" fill="none"/>`;
+  o.series.forEach(se=>{
+    s+=`<polyline points="${se.pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="${se.color}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(se.label){const e=se.pts[se.pts.length-1];s+=`<text x="${X(e[0])-6}" y="${Y(e[1])-8}" text-anchor="end" font-size="15" font-weight="800" fill="${se.color}">${se.label}</text>`;}
+  });
+  (o.guides||[]).forEach(g=>{
+    s+=`<line x1="${X(g[0])}" y1="${Y(g[1])}" x2="${X(g[0])}" y2="${Tm+ph}" stroke="#e07b00" stroke-width="2" stroke-dasharray="5 4"/><line x1="${X(g[0])}" y1="${Y(g[1])}" x2="${L}" y2="${Y(g[1])}" stroke="#e07b00" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${X(g[0])}" cy="${Y(g[1])}" r="5" fill="#e07b00"/>`;
+  });
+  s+=`<text x="${L+pw}" y="${H-8}" text-anchor="end" font-size="14" font-weight="700" fill="#16323a">${o.xl}</text><text x="${L+6}" y="13" font-size="14" font-weight="700" fill="#16323a">${o.yl}</text>`;
+  return s+'</svg>';
+}
+const GR={
+  readv(lv){
+    const v=pick([2,3,4,5,6]),t0=v===5?pick([2,3,4,5]):5,ymax=Math.ceil(v*6/5)*5;
+    return NUMT(lv,'На графіку показано, як змінюється шлях дрона з часом. Рух рівномірний. Знайди швидкість дрона <i>υ</i>. Позначена точка допоможе зчитати дані.',
+      [{label:'υ =',unit:'м/с',ans:v}],[[v*t0,`Це шлях за ${t0} с. Швидкість — це шлях за одну секунду: υ = l : t.`],[r6(t0/(v*t0)),'Ти поділив навпаки: шлях ділимо на час.']],
+      'Зчитай із осей координати позначеної точки: час t і шлях l. Тоді υ = l : t.','Візьми з графіка шлях і час для однієї точки й поділи шлях на час.',`${v} м/с`,`За ${t0} с шлях ${v*t0} м, тому υ = ${v*t0} : ${t0} = ${v} м/с`,
+      plotSVG({xmax:6,ymax,xs:1,ys:5,xl:'t, с',yl:'l, м',series:[{pts:[[0,0],[6,v*6]],color:BL}],guides:[[t0,v*t0]],aria:'Графік шляху від часу'}));
+  },
+  areaVt(lv){
+    const v=pick([4,6,8,10]),t0=pick([3,4,5,6]),l=v*t0;
+    return NUMT(lv,`Графік показує швидкість боліда <i>υ</i> залежно від часу. Знайди шлях за перші ${t0} с — це площа виділеного прямокутника.`,
+      [{label:'l =',unit:'м',ans:l}],[[v,'Це швидкість. Шлях — це площа прямокутника: швидкість · час.'],[t0,'Це час. Шлях — площа прямокутника: швидкість · час.']],
+      'Площа прямокутника = висота · ширина. Висота — швидкість (з осі υ), ширина — час.','Перемнож швидкість, яку видно на графіку, на час.',`${l} м`,`l = ${v} · ${t0} = ${l} м`,
+      plotSVG({xmax:8,ymax:12,xs:1,ys:2,xl:'t, с',yl:'υ, м/с',series:[{pts:[[0,v],[8,v]],color:BL}],fill:[[0,0],[0,v],[t0,v],[t0,0]],aria:'Графік швидкості від часу'}));
+  },
+  meet(lv){
+    const v1=pick([5,10]),ts=v1===5?pick([2,4]):pick([2,3]),xs=v1*ts,w=pick([5,10]),x0=xs+w*ts,end=Math.min(6,x0/w);
+    return NUMT(lv,'На графіку — координати двох дронів <i>x</i> залежно від часу. Коли й де вони зустрілися (графіки перетинаються)?',
+      [{label:'час зустрічі t =',unit:'с',ans:ts},{label:'координата x =',unit:'м',ans:xs}],[],
+      'Зустріч — це точка перетину графіків: у ній координати дронів однакові. Зчитай її координати з осей.','Знайди точку перетину і подивись, який у неї час (вісь t) та координата (вісь x).',`t = ${ts} с, x = ${xs} м`,`Графіки перетинаються в точці t = ${ts} с, x = ${xs} м.`,
+      plotSVG({xmax:6,ymax:60,xs:1,ys:10,xl:'t, с',yl:'x, м',series:[{pts:[[0,0],[6,v1*6]],color:BL,label:'А'},{pts:[[0,x0],[end,x0-w*end]],color:OR,label:'Б'}],aria:'Графіки руху двох дронів'}));
+  },
+  compare(lv){
+    const a=pick([2,3,4]),b=pick([5,6]),A=Math.random()<.5,va=A?b:a,vb=A?a:b;
+    const fig=plotSVG({xmax:6,ymax:40,xs:1,ys:10,xl:'t, с',yl:'l, м',series:[{pts:[[0,0],[6,va*6]],color:BL,label:'А'},{pts:[[0,0],[6,vb*6]],color:OR,label:'Б'}],aria:'Два графіки шляху'});
+    return Object.assign(CH(lv,'На графіку — шлях двох дронів у різні моменти часу. Який дрон рухається швидше?',['Дрон А','Дрон Б','Швидкості однакові','Визначити неможливо'],A?'Дрон А':'Дрон Б',
+      'За один і той самий час швидший дрон долає більший шлях. Подивись, чия лінія йде крутіше.','Спробуй так: за 6 с дивимось, у якого дрона шлях більший. Це той, чий графік крутіший.','Чим крутіше графік L(t), тим більша швидкість.'),{fig});
+  },
+  stop(lv){
+    let best=null;
+    for(let i=0;i<300&&!best;i++){
+      const v1=pick([5,10]),v2=pick([5,10]),t1=pick([2,4]),ts=pick([2,4]),t2=pick([2,4]),L1=v1*t1,L2=L1+v2*t2,T=t1+ts+t2;
+      if(qint(L2/T))best={v1,v2,t1,ts,t2,L1,L2,T};
+    }
+    best=best||{v1:10,v2:10,t1:4,ts:4,t2:4,L1:40,L2:80,T:12};
+    const b=best,avg=r6(b.L2/b.T),ymax=Math.ceil(b.L2/10)*10;
+    return NUMT(lv,'Графік показує шлях боліда під час тесту. Болід певний час стояв. Скільки секунд він стояв і яка його середня швидкість <i>υ</i><sub>сер</sub> за весь час?',
+      [{label:'стояв',unit:'с',ans:b.ts},{label:'υсер =',unit:'м/с',ans:avg}],[],
+      'Стоянка — горизонтальна ділянка. Середня швидкість = весь шлях : весь час (разом зі стоянкою).','Червоним позначено поля з помилкою. Час стоянки — довжина горизонтальної ділянки; середня швидкість — весь шлях ділимо на весь час.',`стояв ${b.ts} с, υсер = ${fmt(avg)} м/с`,`Стояв ${b.ts} с. υсер = ${b.L2} : ${b.T} = ${fmt(avg)} м/с`,
+      plotSVG({xmax:12,ymax,xs:2,ys:10,xl:'t, с',yl:'l, м',series:[{pts:[[0,0],[b.t1,b.L1],[b.t1+b.ts,b.L1],[b.T,b.L2]],color:BL}],aria:'Графік шляху із зупинкою'}));
+  },
+  vtStep(lv){
+    let best=null;
+    for(let i=0;i<300&&!best;i++){
+      const v1=pick([4,6,8]),v2=pick([2,4,10]),t1=pick([2,3,4]),t2=t1+pick([2,3,4]);
+      if(v1===v2)continue;const L=v1*t1+v2*(t2-t1);if(t2<=8&&qint(L/t2))best={v1,v2,t1,t2,L};
+    }
+    best=best||{v1:8,v2:4,t1:2,t2:6,L:32};
+    const b=best,avg=r6(b.L/b.t2);
+    return NUMT(lv,'Графік швидкості боліда складається з двох прямокутників. Знайди весь шлях <i>l</i> (сума площ) і середню швидкість <i>υ</i><sub>сер</sub>.',
+      [{label:'l =',unit:'м',ans:b.L},{label:'υсер =',unit:'м/с',ans:avg}],[],
+      'Шлях — сума площ двох прямокутників: υ₁ · t₁ та υ₂ · (t₂ − t₁). Середня швидкість = весь шлях : весь час.','Червоним позначено поля з помилкою. Знайди окремо площу кожного прямокутника, додай і поділи на весь час.',`l = ${b.L} м, υсер = ${fmt(avg)} м/с`,
+      `l = ${b.v1} · ${b.t1} + ${b.v2} · ${b.t2-b.t1} = ${b.L} м; υсер = ${b.L} : ${b.t2} = ${fmt(avg)} м/с`,
+      plotSVG({xmax:8,ymax:12,xs:1,ys:2,xl:'t, с',yl:'υ, м/с',series:[{pts:[[0,b.v1],[b.t1,b.v1],[b.t1,b.v2],[b.t2,b.v2]],color:BL}],fill:[[0,0],[0,b.v1],[b.t1,b.v1],[b.t1,b.v2],[b.t2,b.v2],[b.t2,0]],aria:'Графік швидкості з двох ділянок'}));
+  }
+};
+
+/* ---------- Рівень 1: позначення ---------- */
+const SYMQ={
+  path:['Яка літера позначає <b>шлях</b>, який пройшло тіло?',['l','S','υ','t'],'l','S — переміщення, υ — швидкість, t — час. Шлях — довжина траєкторії.','Шлях позначають l, переміщення — S. Одиниця обох у СІ — метр.'],
+  disp:['Яка літера позначає <b>переміщення</b> тіла?',['S','l','υ','t'],'S','l — шлях, υ — швидкість, t — час. Переміщення — вектор від початкової до кінцевої точки.','Переміщення позначають S, шлях — l. Обидві величини вимірюють у метрах.'],
+  speed:['Яка літера позначає <b>швидкість</b> руху?',['υ','S','l','t'],'υ','S — переміщення, l — шлях, t — час. Швидкість позначають грецькою літерою «іпсилон» (від латинського velocitas).','Швидкість позначають υ.'],
+  time:['Яка літера позначає <b>час</b> руху?',['t','T','l','S'],'t','Велика T — це період, а час руху позначають малою літерою.','Час руху — t, а період обертання — T.'],
+  T:['Яка літера позначає <b>період обертання</b>?',['T','t','N','ν'],'T','t — це час руху, N — кількість обертів, ν — частота.','Період обертання позначають T.'],
+  nu:['Яка літера позначає <b>обертову частоту</b>?',['ν','N','T','R'],'ν','N — кількість обертів, T — період, R — радіус. Частоту позначають грецькою літерою «ню».','Частоту обертання позначають ν.'],
+  N:['Яка літера позначає <b>кількість обертів</b>?',['N','T','t','R'],'N','T — період, t — час, R — радіус.','Кількість обертів — N.'],
+  area:['Яка літера позначає <b>площу</b>?',['S','V','a','m'],'S','V — об’єм, a — довжина сторони, m — маса.','Площу позначають S, одиниця в СІ — м².'],
+  vol:['Яка літера позначає <b>об’єм</b>?',['V','S','m','t'],'V','S — площа, m — маса, t — час.','Об’єм позначають V, одиниця в СІ — м³.'],
+  R:['Яка літера позначає <b>радіус</b> кола?',['R','T','l','N'],'R','T — період, l — довжина кола або шлях, N — кількість обертів.','Радіус позначають R.']
+};
+function SYM(T,k){const q=SYMQ[k];T.push(CH(0,q[0],q[1],q[2],q[3],'Це позначення іншої величини. Прочитай підказку.',q[4]));}
+
+/* ---------- Рівень 1: одиниці ---------- */
+const UNQ={
+  speed:{q:'Запиши одиницю <b>швидкості</b> в СІ.',keys:['м','с','/','км','год'],ph:'наприклад, км/год',acc:n=>['м/с','мс⁻¹','мс-1'].includes(n),
+    wrong:n=>(n.indexOf('км')>=0||n.indexOf('год')>=0)?'Км/год — позасистемна одиниця. В СІ довжину міряють у метрах, а час — у секундах.':'Швидкість — це шлях за одиницю часу. Запиши одиницю шляху, риску дробу й одиницю часу.',
+    hint:'Швидкість = шлях : час. Яка в СІ одиниця шляху і яка — часу?',reveal:'м/с',ok:'Одиниця швидкості в СІ — метр за секунду (м/с).'},
+  disp:{q:'Запиши одиницю <b>переміщення</b> в СІ.',keys:['м','км','см','с','кг'],ph:'наприклад, км',acc:n=>n==='м',
+    wrong:n=>(n==='км'||n==='см')?'Це кратна або частинна одиниця. В СІ — основна одиниця довжини.':'Переміщення — це відстань між початком і кінцем руху, тобто довжина.',
+    hint:'1 км = 1000 м, 1 см = 0,01 м. Основна одиниця довжини в СІ — та, до якої всі переводять.',reveal:'м',ok:'Переміщення, як і шлях, міряють у метрах.'},
+  path:{q:'Запиши одиницю <b>шляху</b> в СІ.',keys:['м','км','см','с','кг'],ph:'наприклад, км',acc:n=>n==='м',
+    wrong:n=>(n==='км'||n==='см')?'Це кратна або частинна одиниця. В СІ — основна одиниця довжини.':'Шлях — це довжина траєкторії, тобто довжина.',
+    hint:'1 км = 1000 м. Основна одиниця довжини в СІ — метр.',reveal:'м',ok:'Шлях міряють у метрах.'},
+  T:{q:'Запиши одиницю <b>періоду обертання</b> в СІ.',keys:['с','хв','год','Гц','м'],ph:'наприклад, хв',acc:n=>n==='с',
+    wrong:n=>(n==='хв'||n==='год')?'Це позасистемні одиниці часу. В СІ час міряють у секундах.':n==='гц'?'Герц — одиниця частоти, а період — це час одного оберту.':'Період — це час одного оберту. Яка одиниця часу в СІ?',
+    hint:'Період — це час, тому його одиниця така сама, як в одиниці часу.',reveal:'с',ok:'Період обертання міряють у секундах.'},
+  nu:{q:'Запиши одиницю <b>обертової частоти</b> в СІ (є спеціальна назва).',keys:['Гц','с','⁻¹','хв','/','1'],ph:'наприклад, Гц',acc:n=>['гц','с⁻¹','с-1','1/с'].includes(n),
+    wrong:n=>n==='с'?'Секунда — одиниця періоду. Частота обернена до періоду.':'Частота — це кількість обертів за секунду. Її одиницю названо на честь німецького фізика Генріха Герца.',
+    hint:'1 Гц = 1 оберт за секунду = 1 с⁻¹.',reveal:'Гц',ok:'Частоту міряють у герцах: 1 Гц = 1 с⁻¹.'},
+  area:{q:'Запиши одиницю <b>площі</b> в СІ.',keys:['м','²','³','см','км'],ph:'наприклад, см²',acc:n=>n==='м²',
+    wrong:n=>n==='м'?'Метр — одиниця довжини. Площа має два виміри: м · м.':'Площа — це довжина, помножена на довжину. Основна одиниця довжини в СІ — метр.',
+    hint:'м · м = м². Запиши метр у квадраті.',reveal:'м²',ok:'Площу міряють у квадратних метрах.'},
+  vol:{q:'Запиши одиницю <b>об’єму</b> в СІ.',keys:['м','²','³','см','л'],ph:'наприклад, л',acc:n=>n==='м³',
+    wrong:n=>n==='л'?'Літр — позасистемна одиниця. В СІ об’єм — це метр у кубі.':'Об’єм має три виміри: м · м · м.',
+    hint:'м · м · м = м³. Запиши метр у третій степені.',reveal:'м³',ok:'Об’єм міряють у кубічних метрах.'}
+};
+function UNIT(T,k){
+  const u=UNQ[k];
+  T.push({lv:0,type:'text',q:u.q,keys:u.keys,ph:u.ph,
+    accept:v=>u.acc(normU(v).replace(/[·*]/g,'').replace(/c/g,'с')),
+    wrong:v=>u.wrong(normU(v).replace(/[·*]/g,'').replace(/c/g,'с')),
+    hint:u.hint,reveal:u.reveal,ok:u.ok});
+}
+
+/* ---------- Рівень 1: формули ---------- */
+const nz=s=>normF(s).replace(/[()]/g,'').replace(/[:÷]/g,'/');
+function fset(lhs,num,den){
+  const ok=new Set();
+  permute(num).forEach(p=>[p.join('·'),p.join('')].forEach(ns=>ok.add(normF(lhs+'='+ns+(den?'/'+den.join('·'):'')))));
+  return ok;
+}
+const FRM={
+  area:{q:'Запиши формулу <b>площі прямокутника</b> зі сторонами <i>a</i> і <i>b</i>.',lhs:'S',num:['a','b'],keys:['S','a','b','=','·'],hint:'Площа прямокутника дорівнює добутку його довжини й ширини.',reveal:'S = a·b',ok:'Площа прямокутника: S = a · b.'},
+  vol:{q:'Запиши формулу <b>об’єму прямокутного паралелепіпеда</b> з ребрами <i>a</i>, <i>b</i>, <i>c</i>.',lhs:'V',num:['a','b','c'],keys:['V','a','b','c','=','·'],hint:'Об’єм дорівнює добутку трьох ребер: довжини, ширини й висоти.',reveal:'V = a·b·c',ok:'Об’єм: V = a · b · c.'},
+  circ:{q:'Запиши формулу <b>довжини кола</b> радіуса <i>R</i> (довжина — <i>l</i>).',lhs:'l',num:['2','π','R'],keys:['l','R','=','2','π','·'],hint:'Довжина кола — добуток числа 2, числа π і радіуса.',reveal:'l = 2·π·R',ok:'Довжина кола: l = 2 · π · R, де π ≈ 3,14.'},
+  v:{q:'Запиши формулу <b>швидкості</b> рівномірного руху через переміщення <i>S</i> і час <i>t</i>. Риска дробу — це «/».',lhs:'υ',num:['S'],den:['t'],keys:['υ','S','t','=','/'],hint:'Швидкість показує, який шлях тіло проходить за одну секунду. Тому шлях ділимо на час.',reveal:'υ = S/t',ok:'Швидкість: υ = S / t.',
+    traps:[['υ','t',['S'],'Ти поділив навпаки: час ділять на шлях — це не швидкість. Шлях : час.'],['υ','S·t',null,'Швидкість знаходять діленням, а не множенням.']]},
+  lvt:{q:'Запиши формулу <b>шляху</b> <i>l</i> через швидкість <i>υ</i> і час <i>t</i>.',lhs:'l',num:['υ','t'],keys:['l','υ','t','=','·','/'],hint:'З формули υ = S/t: шлях дорівнює швидкості, помноженій на час.',reveal:'l = υ·t',ok:'Шлях: l = υ · t.'},
+  tSv:{q:'Запиши формулу <b>часу</b> руху <i>t</i> через переміщення <i>S</i> і швидкість <i>υ</i>.',lhs:'t',num:['S'],den:['υ'],keys:['t','S','υ','=','/','·'],hint:'З формули υ = S/t: щоб знайти час, ділимо шлях на швидкість.',reveal:'t = S/υ',ok:'Час: t = S / υ.',
+    traps:[['t','υ',['S'],'Ти поділив навпаки: щоб отримати секунди, ділимо метри на метри за секунду.']]},
+  vavg:{q:'Запиши формулу <b>середньої швидкості</b> через <u>весь</u> шлях <i>l</i> і <u>весь</u> час <i>t</i>.',lhs:'υ',num:['l'],den:['t'],alt:[['S']],keys:['υ','l','t','=','/'],hint:'Середня швидкість — це весь пройдений шлях, поділений на весь час руху (разом зі стоянками).',reveal:'υ = l/t',ok:'Середня швидкість: υсер = весь шлях / весь час.'},
+  T:{q:'Запиши формулу <b>періоду</b> <i>T</i> через час <i>t</i> і кількість обертів <i>N</i>.',lhs:'T',num:['t'],den:['N'],keys:['T','t','N','=','/'],hint:'Період — це час одного оберту. Щоб знайти його, поділи весь час на кількість обертів.',reveal:'T = t/N',ok:'Період: T = t / N.',
+    traps:[['T','N',['t'],'Ти поділив навпаки: N : t — це частота. Період — t : N.']]},
+  nu:{q:'Запиши формулу <b>обертової частоти</b> <i>ν</i> через кількість обертів <i>N</i> і час <i>t</i>.',lhs:'ν',num:['N'],den:['t'],keys:['ν','N','t','=','/'],hint:'Частота — кількість обертів за одну секунду: кількість обертів ділимо на час.',reveal:'ν = N/t',ok:'Частота: ν = N / t.',
+    traps:[['ν','t',['N'],'Ти поділив навпаки: t : N — це період. Частота — N : t.']]},
+  Tnu:{q:'Запиши формулу, яка виражає <b>період</b> <i>T</i> через частоту <i>ν</i>.',lhs:'T',num:['1'],den:['ν'],keys:['T','ν','=','1','/'],hint:'Період і частота — обернені величини: T = 1 : ν.',reveal:'T = 1/ν',ok:'Період і частота обернені: T = 1 / ν.'},
+  nuT:{q:'Запиши формулу, яка виражає <b>частоту</b> <i>ν</i> через період <i>T</i>.',lhs:'ν',num:['1'],den:['T'],keys:['ν','T','=','1','/'],hint:'Період і частота — обернені величини: ν = 1 : T.',reveal:'ν = 1/T',ok:'Частота: ν = 1 / T.'},
+  vnu:{q:'Запиши формулу <b>лінійної швидкості</b> <i>υ</i> руху по колу радіуса <i>R</i> з частотою <i>ν</i>.',lhs:'υ',num:['2','π','R','ν'],keys:['υ','R','ν','=','2','π','·'],hint:'За одну секунду тіло долає ν кіл, довжина кожного — 2πR.',reveal:'υ = 2·π·R·ν',ok:'Лінійна швидкість: υ = 2 · π · R · ν.'},
+  vT:{q:'Запиши формулу <b>лінійної швидкості</b> <i>υ</i> руху по колу радіуса <i>R</i> з періодом <i>T</i>.',lhs:'υ',num:['2','π','R'],den:['T'],keys:['υ','R','T','=','2','π','·','/'],hint:'За один період тіло проходить одне коло завдовжки 2πR. Швидкість = шлях : час.',reveal:'υ = 2·π·R/T',ok:'Лінійна швидкість: υ = 2πR / T.',
+    traps:[['υ','2·π·R·T',null,'Період стоїть у знаменнику: швидкість — це довжина кола, поділена на час одного оберту.']]}
+};
+function FORM(T,k){
+  const f=FRM[k],ok=fset(f.lhs,f.num,f.den);
+  (f.alt||[]).forEach(a=>fset(f.lhs,a,f.den).forEach(x=>ok.add(x)));
+  const tr=(f.traps||[]).map(t=>[fset(t[0],t[1].indexOf('·')>=0&&!t[2]?t[1].split('·'):[t[1]],t[2]),t[3]]);
+  T.push({lv:0,type:'text',q:f.q,keys:f.keys,ph:f.lhs+' = …',
+    accept:v=>ok.has(nz(v)),
+    wrong:v=>{const n=nz(v);
+      if(n.indexOf('=')<0)return 'Запиши формулу повністю: спочатку шукана величина, потім «=», потім вираз.';
+      if(n.split('=')[0]!==normF(f.lhs))return 'Ліворуч від «=» має стояти шукана величина — та, що в завданні.';
+      for(const t of tr)if(t[0].has(n))return t[1];
+      return f.den?'Перевір, що в чисельнику, а що в знаменнику (риска дробу «/» — це ділення).':'Перевір запис: ліворуч шукана величина, праворуч — добуток потрібних величин.';},
+    hint:f.hint,reveal:f.reveal,ok:f.ok});
+}
+
+/* ---------- Рівень 2: «Дано» ---------- */
+const GVN={
+  v(){const v=spd(),t=tim(),S=v*t,o=OBJ(),m=rnd(2,9);
+    return GV(`${o} ${VERB[o]} [[${S} м|S]] за [[${t} с|t]]. Його маса — [[${m} кг|-]]. Знайди швидкість.`,['S','t','m','υ','l'],'υ',['S','υ','t','m'],
+      'Спочатку з’ясуй, що шукаємо — швидкість. Масу для швидкості не використовують.','Маса не потрібна для швидкості — зайва відомість.');},
+  l(){const v=spd(),t=tim(),d=pick([20,30,40]),o=pick(['Болід','Робот-тягач']);
+    return GV(`${o} їхав зі швидкістю [[${v} м/с|υ]] протягом [[${t} с|t]]. Діаметр його коліс — [[${d} см|-]]. Знайди шлях.`,['υ','t','d','l','S'],'l',['S','υ','t','l'],
+      'Шукаємо шлях. Діаметр коліс не входить у формулу шляху l = υ · t.','Діаметр коліс не потрібен для шляху — зайва відомість.');},
+  t(){const v=spd(),t=tim(),S=v*t,c=pick([2,3,4]);
+    return GV(`Дрон має пролетіти [[${S} м|S]] зі швидкістю [[${v} м/с|υ]]. Акумулятор живить його [[${c} год|-]]. Знайди час польоту.`,['S','υ','t','l','m'],'t',['S','υ','t','m'],
+      'Шукаємо час польоту. Час роботи акумулятора — не шуканий час і для розрахунку не потрібен.','Заряд акумулятора не потрібен — зайва відомість.');},
+  avg(){let v1,v2,t1,t2;do{v1=pick([2,3,4,6,10]);v2=pick([2,3,4,6,10]);t1=pick([10,20,30]);t2=pick([10,20,30]);}while(v1===v2);
+    return GV(`Болід проїхав першу ділянку [[${v1*t1} м|l₁]] за [[${t1} с|t₁]], а другу — [[${v2*t2} м|l₂]] за [[${t2} с|t₂]]. Знайди середню швидкість на всій ділянці.`,['l₁','l₂','t₁','t₂','υ'],'υсер',['υ','υсер','S','t'],
+      'У слові «середня» — підказка: шукаємо середню швидкість, а не швидкість на одній ділянці.','Усі чотири числа потрібні: весь шлях і весь час складаються з двох ділянок.');},
+  avg2(){const t1=pick([10,20]),ts=pick([10,20]),t2=pick([10,20]),v1=pick([3,5,6]),v2=pick([2,4,8]);
+    return GV(`Дрон летів [[${v1*t1} м|l₁]] за [[${t1} с|t₁]], потім завис на [[${ts} с|t₂]], а далі пролетів ще [[${v2*t2} м|l₂]] за [[${t2} с|t₃]]. Знайди середню швидкість дрона.`,['l₁','l₂','t₁','t₂','t₃'],'υсер',['υ','υсер','S','t'],
+      'Час зависання теж входить у весь час руху, тому це потрібна відомість (t₂).','Зависання — це теж час. Усі числа потрібні для середньої швидкості.');},
+  T(){const N=pick([10,20,30,50]),t=pick([5,10,20]),R=pick([10,15,20]);
+    return GV(`Ротор дрона зробив [[${N} обертів|N]] за [[${t} с|t]]. Радіус гвинта — [[${R} см|-]]. Знайди період обертання.`,['N','t','R','T','ν'],'T',['T','ν','υ','R'],
+      'Період — час одного оберту. Радіус гвинта в цій задачі не потрібен.','Радіус не потрібен для періоду — зайва відомість.');},
+  nu(){const N=pick([10,20,30,50]),t=pick([5,10,20]),m=rnd(2,6);
+    return GV(`Колесо боліда зробило [[${N} обертів|N]] за [[${t} с|t]]. Маса колеса — [[${m} кг|-]]. Знайди обертову частоту.`,['N','t','m','T','ν'],'ν',['T','ν','υ','R'],
+      'Частота — кількість обертів за секунду. Маса колеса тут зайва.','Маса колеса не потрібна для частоти — зайва відомість.');},
+  vc(){const R=pick([5,10,20,50]),T=pick([2,4,5,10]);
+    return GV(`Болід їде круговою трасою радіусом [[${R} м|R]]. Один оберт він долає за [[${T} с|T]]. Знайди швидкість боліда.`,['R','T','N','υ','ν'],'υ',['T','ν','υ','R'],
+      'Шукаємо швидкість. Радіус і період — дві відомості, потрібні для формули υ = 2πR / T.','Тут обидва числа потрібні: радіус (R) і період (T).');},
+  vnu(){const R=pick([1,2,5]),nu=pick([2,5,10]),m=rnd(2,8);
+    return GV(`Диск радіусом [[${R} м|R]] обертається з частотою [[${nu} Гц|ν]]. Маса диска — [[${m} кг|-]]. Знайди швидкість точки на краю диска.`,['R','ν','T','m','υ'],'υ',['T','ν','υ','R'],
+      'Шукаємо швидкість точки на краю. Масу диска не використовують.','Маса диска не потрібна — зайва відомість.');},
+  area(){const a=pick([30,40,50]),b=pick([20,25,30]),m=rnd(2,5);
+    return GV(`Майданчик для дронів має форму прямокутника: довжина [[${a} м|a]], ширина [[${b} м|b]]. Дрон має масу [[${m} кг|-]]. Знайди площу майданчика.`,['a','b','c','l','m'],'S',['S','V','l','t'],
+      'Маса дрона не входить у формулу площі. У «Дано» залиш лише розміри майданчика.','Маса дрона не потрібна для площі — зайва відомість.');},
+  vol(){const a=pick([40,50,60]),m=rnd(2,5);
+    return GV(`Контейнер для дронів — [[куб|b = c = a]] з ребром [[${a} см|a]]. Маса контейнера — [[${m} кг|-]]. Знайди об’єм контейнера.`,['a','b','c','b = a','b = c = a','m'],'V',['S','V','l','t'],
+      'Слово «куб» означає, що всі три ребра рівні. Це теж відомість: b = c = a.','Слово «куб» — теж дані: усі ребра рівні, тому b = c = a.');},
+  circ(){const R=pick([50,100,200]),t=pick([2,3,5]);
+    return GV(`Болід їде трасою у формі кола радіусом [[${R} м|R]]. Тест триває [[${t} хв|-]]. Знайди довжину траси.`,['R','l','a','t','m'],'l',['S','V','l','t'],
+      'Шукаємо довжину кола. Залиш лише те, що входить у формулу довжини кола.','Час тесту не потрібен для довжини кола — зайва відомість.');}
+};
+function GVNT(T,k){T.push(GVN[k]());}
+
+/* ---------- Рівень 4: розрахунки ---------- */
+const CALC={
+  v(){const v=spd(),t=tim(),S=v*t,o=OBJ();
+    return NUMT(3,`${o} ${VERB[o]} <i>S</i> = ${S} м за <i>t</i> = ${t} с рівномірно. Знайди швидкість <i>υ</i>.`,[{label:'υ =',unit:'м/с',ans:v}],[[S*t,'Швидкість знаходять діленням, а не множенням: υ = S : t.'],[t/S,'Ти поділив навпаки: шлях ділимо на час.']],
+      'Запиши формулу υ = S : t і підстав числа.','Перевір формулу й арифметику.',`${v} м/с`,`υ = ${S} : ${t} = ${v} м/с`);},
+  lvt(){const v=spd(),t=tim(),l=v*t;
+    return NUMT(3,`Робот-тягач їде рівномірно зі швидкістю <i>υ</i> = ${v} м/с протягом <i>t</i> = ${t} с. Який шлях <i>l</i> він проїде?`,[{label:'l =',unit:'м',ans:l}],[[v/t,'Шлях знаходять множенням швидкості на час, а не діленням.']],
+      'Запиши формулу l = υ · t і підстав числа.','Шлях = швидкість · час. Перевір арифметику.',`${l} м`,`l = ${v} · ${t} = ${l} м`);},
+  tSv(){const v=spd(),t=tim(),S=v*t;
+    return NUMT(3,`Дрон має пролетіти <i>S</i> = ${S} м зі швидкістю <i>υ</i> = ${v} м/с. Скільки часу <i>t</i> триватиме політ?`,[{label:'t =',unit:'с',ans:t}],[[S*v,'Час знаходять діленням, а не множенням.'],[v/S,'Ти поділив навпаки: шлях ділимо на швидкість.']],
+      'З υ = S : t виразимо t = S : υ. Підстав числа.','Запиши t = S : υ і лише тоді підставляй.',`${t} с`,`t = ${S} : ${v} = ${t} с`);},
+  vavg1(){let v1,v2,t1,t2,avg;
+    for(let i=0;i<500;i++){v1=pick([2,3,4,5,6,8,10]);v2=pick([2,3,4,5,6,8,10]);t1=pick([10,20,30,40]);t2=pick([10,20,30,40]);avg=(v1*t1+v2*t2)/(t1+t2);if(v1!==v2&&qint(avg)&&Math.abs(avg-(v1+v2)/2)>0.05)break;}
+    avg=r6((v1*t1+v2*t2)/(t1+t2));
+    return NUMT(3,`Болід проїхав першу ділянку <i>l</i><sub>1</sub> = ${v1*t1} м за <i>t</i><sub>1</sub> = ${t1} с, а другу — <i>l</i><sub>2</sub> = ${v2*t2} м за <i>t</i><sub>2</sub> = ${t2} с. Знайди середню швидкість <i>υ</i><sub>сер</sub> на всій ділянці.`,
+      [{label:'υсер =',unit:'м/с',ans:avg}],[[(v1+v2)/2,'Це середнє арифметичне двох швидкостей, воно тут не підходить. Середня швидкість — весь шлях : весь час.']],
+      'Додай шляхи, додай часи, потім поділи весь шлях на весь час.','Спочатку знайди весь шлях і весь час, а потім поділи.',`${fmt(avg)} м/с`,`υсер = (${v1*t1} + ${v2*t2}) : (${t1} + ${t2}) = ${fmt(avg)} м/с`);},
+  vavg2(){let v1,v2,t1,t2,ts,avg;
+    for(let i=0;i<500;i++){v1=pick([3,5,6,10]);v2=pick([2,4,5,8]);t1=pick([10,20]);t2=pick([10,20]);ts=pick([10,20,30]);avg=(v1*t1+v2*t2)/(t1+ts+t2);if(qint(avg))break;}
+    avg=r6((v1*t1+v2*t2)/(t1+ts+t2));const bad=(v1*t1+v2*t2)/(t1+t2);
+    return NUMT(3,`Дрон летів <i>l</i><sub>1</sub> = ${v1*t1} м за ${t1} с, потім зависнув на ${ts} с, а далі пролетів <i>l</i><sub>2</sub> = ${v2*t2} м за ${t2} с. Знайди середню швидкість <i>υ</i><sub>сер</sub> за весь час.`,
+      [{label:'υсер =',unit:'м/с',ans:avg}],[[bad,'Ти не врахував час зависання. У середній швидкості враховують весь час, разом зі стоянками.']],
+      'Весь час = час першого польоту + час зависання + час другого польоту.','Не забудь додати до часу зависання.',`${fmt(avg)} м/с`,`υсер = ${v1*t1+v2*t2} : ${t1+ts+t2} = ${fmt(avg)} м/с`);},
+  Tn(){const Tt=pick([0.5,1,2,0.25,4,0.2]),N=pick([10,20,40,50]),t=r6(Tt*N);
+    return NUMT(3,`Ротор дрона зробив <i>N</i> = ${N} обертів за <i>t</i> = ${fmt(t)} с. Знайди період обертання <i>T</i>.`,[{label:'T =',unit:'с',ans:Tt}],[[N/t,'Це обертова частота. Період — це t : N.']],
+      'T = t : N. Підстав числа.','Період — час одного оберту: весь час ділимо на кількість обертів.',`${fmt(Tt)} с`,`T = ${fmt(t)} : ${N} = ${fmt(Tt)} с`);},
+  nuN(){let nu,t,N;do{nu=pick([2,4,5,10,20,0.5,25]);t=pick([2,4,5,10]);N=r6(nu*t);}while(!Number.isInteger(N));
+    return NUMT(3,`Колесо боліда зробило <i>N</i> = ${N} обертів за <i>t</i> = ${t} с. Знайди обертову частоту <i>ν</i>.`,[{label:'ν =',unit:'Гц',ans:nu}],[[t/N,'Це період. Частота — N : t.']],
+      'ν = N : t. Підстав числа.','Частота — це кількість обертів за секунду: ділимо N на t.',`${fmt(nu)} Гц`,`ν = ${N} : ${t} = ${fmt(nu)} Гц`);},
+  Tnu(){const nu=pick([2,4,5,10,20,25,50,0.5]),T=r6(1/nu);
+    return NUMT(3,`Частота обертання гвинта дрона <i>ν</i> = ${fmt(nu)} Гц. Знайди період <i>T</i>.`,[{label:'T =',unit:'с',ans:T}],[[nu,'Це частота. Період обернений до неї: T = 1 : ν.']],
+      'T = 1 : ν. Одиницю поділи на частоту.','Період і частота — обернені величини.',`${fmt(T)} с`,`T = 1 : ${fmt(nu)} = ${fmt(T)} с`);},
+  nuT(){const T=pick([0.5,0.25,0.2,0.1,0.05,2,4,0.02]),nu=r6(1/T);
+    return NUMT(3,`Період обертання колеса <i>T</i> = ${fmt(T)} с. Знайди обертову частоту <i>ν</i>.`,[{label:'ν =',unit:'Гц',ans:nu}],[[T,'Це період. Частота обернена до нього: ν = 1 : T.']],
+      'ν = 1 : T. Одиницю поділи на період.','Частота й період — обернені величини.',`${fmt(nu)} Гц`,`ν = 1 : ${fmt(T)} = ${fmt(nu)} Гц`);},
+  vnuR(){const R=pick([0.5,1,2,0.2,0.25]),nu=pick([1,2,4,5,10]),v=r6(2*PI*R*nu);
+    return NUMT(3,`Болід їде по колу радіусом <i>R</i> = ${fmt(R)} м з частотою <i>ν</i> = ${nu} Гц. Знайди швидкість <i>υ</i> (π = 3,14).`,[{label:'υ =',unit:'м/с',ans:v}],[[r6(2*PI*R),'Це довжина кола, тобто шлях за один оберт. Ще треба помножити на частоту.'],[r6(PI*R*nu),'Забув множник 2: довжина кола — 2πR.']],
+      'υ = 2 · π · R · ν. Підстав числа.','Довжина кола 2πR, а за секунду таких кіл ν.',`${fmt(v)} м/с`,`υ = 2 · 3,14 · ${fmt(R)} · ${nu} = ${fmt(v)} м/с`);},
+  vRT(){const R=pick([0.5,1,2,5,10,0.25]),T=pick([0.5,1,2,4,0.25]),v=r6(2*PI*R/T);
+    return NUMT(3,`Болід їде по колу радіусом <i>R</i> = ${fmt(R)} м з періодом <i>T</i> = ${fmt(T)} с. Знайди швидкість <i>υ</i> (π = 3,14).`,[{label:'υ =',unit:'м/с',ans:v}],[[r6(2*PI*R),'Це довжина кола. Її ще треба поділити на період.'],[r6(2*PI*R*T),'Період стоїть у знаменнику: ділимо, а не множимо.']],
+      'υ = 2 · π · R : T. Спочатку знайди довжину кола, потім поділи на період.','Довжину кола ділимо на час одного оберту.',`${fmt(v)} м/с`,`υ = 2 · 3,14 · ${fmt(R)} : ${fmt(T)} = ${fmt(v)} м/с`);},
+  area(){const a=rnd(20,60),b=rnd(10,30),S=a*b;
+    return NUMT(3,`Стартовий майданчик має довжину <i>a</i> = ${a} м і ширину <i>b</i> = ${b} м. Знайди площу <i>S</i>.`,[{label:'S =',unit:'м<sup>2</sup>',ans:S}],[[2*(a+b),'Це периметр. А площа — це добуток сторін.'],[a+b,'Площу знаходять не додаванням.']],
+      'Запиши формулу S = a · b і підстав числа.','Сторони треба перемножити.',`${S} м²`,`S = ${a} · ${b} = ${S} м²`);},
+  vol(){const a=rnd(2,8),b=rnd(2,6),c=rnd(2,5),V=a*b*c;
+    return NUMT(3,`Контейнер має довжину <i>a</i> = ${a} м, ширину <i>b</i> = ${b} м і висоту <i>c</i> = ${c} м. Знайди об’єм <i>V</i>.`,[{label:'V =',unit:'м<sup>3</sup>',ans:V}],[[a+b+c,'Об’єм знаходять не додаванням, а добутком трьох ребер.'],[a*b,'Це площа основи. Ще треба помножити на висоту.']],
+      'V = a · b · c. Перемнож три числа.','Потрібен добуток трьох ребер.',`${V} м³`,`V = ${a} · ${b} · ${c} = ${V} м³`);},
+  circ(){const R=pick([10,20,25,50,100]),l=r6(2*PI*R);
+    return NUMT(3,`Дрон облітає кругову трасу радіусом <i>R</i> = ${R} м. Знайди довжину траси <i>l</i> (π = 3,14).`,[{label:'l =',unit:'м',ans:l}],[[r6(PI*R),'Це половина: у формулі є ще множник 2.'],[r6(PI*R*R),'Це площа круга, а не довжина кола.']],
+      'l = 2 · π · R. Підстав числа.','Потрібні три множники: 2, π і R.',`${fmt(l)} м`,`l = 2 · 3,14 · ${R} = ${fmt(l)} м`);},
+  Rl(){const R=pick([10,25,50]),l=r6(2*PI*R);
+    return NUMT(3,`Довжина кругової траси <i>l</i> = ${fmt(l)} м. Знайди радіус <i>R</i> (π = 3,14).`,[{label:'R =',unit:'м',ans:R}],[[r6(l/PI),'Це діаметр. Радіус удвічі менший.'],[r6(l*2*PI),'Невідомий множник знаходять діленням.']],
+      'З l = 2πR: R = l : (2 · π).','Спочатку запиши формулу, виразити R, а тоді підставляй.',`${R} м`,`R = ${fmt(l)} : (2 · 3,14) = ${R} м`);},
+  xeq(){const x0=pick([10,20,30,50]),v=pick([2,3,4,5,10]),t=pick([2,3,4,5]),x=x0+v*t;
+    return NUMT(3,`Рух дрона описує рівняння <i>x</i> = ${x0} + ${v}<i>t</i> (усі величини в СІ). Знайди координату <i>x</i> дрона через <i>t</i> = ${t} с.`,[{label:'x =',unit:'м',ans:x}],[[v*t,'Це лише відстань, яку пролетів дрон. Додай початкову координату.']],
+      'Підстав t у рівняння: x = x₀ + υ · t.','Не забудь початкову координату.',`${x} м`,`x = ${x0} + ${v} · ${t} = ${x} м`);},
+  gear(){const z1=pick([10,12,15,20]),k=pick([2,3,4]),z2=z1*k,n1=k*pick([1,2,3,5]),n2=n1/k;
+    return NUMT(3,`Ведуча шестерня має <i>z</i><sub>1</sub> = ${z1} зубців і робить <i>ν</i><sub>1</sub> = ${n1} Гц. Зчеплена з нею ведена має <i>z</i><sub>2</sub> = ${z2} зубців. Знайди частоту <i>ν</i><sub>2</sub>.`,[{label:'ν₂ =',unit:'Гц',ans:n2}],[[n1*k,'Навпаки: більша шестерня обертається повільніше.']],
+      'Лінійні швидкості зубців однакові, тому z₁ · ν₁ = z₂ · ν₂. Звідси ν₂ = z₁ · ν₁ : z₂.','Більше зубців — повільніше обертання.',`${fmt(n2)} Гц`,`ν₂ = ${z1} · ${n1} : ${z2} = ${fmt(n2)} Гц`);},
+  Nt(){const nu=pick([2,4,5,10]),t=pick([3,5,10]),N=nu*t;
+    return NUMT(3,`Диск обертається з частотою <i>ν</i> = ${nu} Гц. Скільки обертів <i>N</i> він зробить за <i>t</i> = ${t} с?`,[{label:'N =',unit:'обертів',ans:N}],[[t/nu,'Ти поділив. Із ν = N : t випливає N = ν · t.']],
+      'З ν = N : t: N = ν · t.','Кількість обертів = частота · час.',`${N} обертів`,`N = ${nu} · ${t} = ${N}`);}
+};
+function CALCT(T,k){T.push(CALC[k]());}
+
+/* ---------- Рівень 5: ланцюжки ---------- */
+const CHAIN={
+  kmh_l(){const kmh=pick([18,36,54,72,90,108]),t=pick([2,3,4,5,10]),v=kmh/3.6,l=r6(v*t);
+    return NUMT(4,`Болід їде зі швидкістю <i>υ</i> = ${kmh} км/год. Спочатку переведи її в м/с, а потім знайди шлях <i>l</i> за <i>t</i> = ${t} с.`,[{label:'υ =',unit:'м/с',ans:v},{label:'l =',unit:'м',ans:l}],[],
+      'Крок 1: км/год → м/с (ділимо на 3,6). Крок 2: l = υ · t із переведеною швидкістю.','Червоним позначено поля з помилкою. Спочатку швидкість у СІ, потім шлях.',`υ = ${fmt(v)} м/с, l = ${fmt(l)} м`,`υ = ${kmh} : 3,6 = ${fmt(v)} м/с; l = ${fmt(v)} · ${t} = ${fmt(l)} м`);},
+  kmmin_l(){const k=pick([0.3,0.6,0.9,1.2]),t=pick([2,3,4,5]),v=r6(k*1000/60),l=r6(v*t);
+    return NUMT(4,`Дрон летить зі швидкістю <i>υ</i> = ${fmt(k)} км/хв. Переведи її в м/с, а потім знайди шлях <i>l</i> за <i>t</i> = ${t} с.`,[{label:'υ =',unit:'м/с',ans:v},{label:'l =',unit:'м',ans:l}],[],
+      'Крок 1: 1 км/хв = 1000 м : 60 с. Крок 2: l = υ · t.','Червоним позначено поля з помилкою. Спочатку км → м і хв → с.',`υ = ${fmt(v)} м/с, l = ${fmt(l)} м`,`υ = ${fmt(k)} · 1000 : 60 = ${fmt(v)} м/с; l = ${fmt(v)} · ${t} = ${fmt(l)} м`);},
+  min_v(){const v=pick([2,3,5,6,10]),tm=pick([1,2,3,5]),S=v*60*tm;
+    return NUMT(4,`Дрон пролетів <i>S</i> = ${S} м за <i>t</i> = ${tm} хв. Спочатку переведи час у секунди, а потім знайди швидкість <i>υ</i>.`,[{label:'t =',unit:'с',ans:tm*60},{label:'υ =',unit:'м/с',ans:v}],[],
+      'Крок 1: хв → с (множимо на 60). Крок 2: υ = S : t.','Червоним позначено поля з помилкою. Спочатку час у СІ, потім швидкість.',`t = ${tm*60} с, υ = ${v} м/с`,`t = ${tm} · 60 = ${tm*60} с; υ = ${S} : ${tm*60} = ${v} м/с`);},
+  km_t(){const S=pick([0.5,1,1.5,2,3]),v=pick([5,10,20,25]),Sm=S*1000,t=r6(Sm/v);
+    return NUMT(4,`Робот-тягач має проїхати <i>S</i> = ${fmt(S)} км зі швидкістю <i>υ</i> = ${v} м/с. Переведи відстань у метри й знайди час <i>t</i>.`,[{label:'S =',unit:'м',ans:Sm},{label:'t =',unit:'с',ans:t}],[],
+      'Крок 1: км → м (множимо на 1000). Крок 2: t = S : υ.','Червоним позначено поля з помилкою. Спочатку метри, потім час.',`S = ${fmt(Sm)} м, t = ${fmt(t)} с`,`S = ${fmt(S)} · 1000 = ${fmt(Sm)} м; t = ${fmt(Sm)} : ${v} = ${fmt(t)} с`);},
+  T_v(){const R=pick([0.5,1,2,5]),Tt=pick([0.5,1,2,4]),N=pick([10,20,40]),t=r6(Tt*N),v=r6(2*PI*R/Tt);
+    return NUMT(4,`Болід зробив <i>N</i> = ${N} обертів по колу радіусом <i>R</i> = ${fmt(R)} м за <i>t</i> = ${fmt(t)} с. Знайди період <i>T</i>, а потім швидкість <i>υ</i> (π = 3,14).`,[{label:'T =',unit:'с',ans:Tt},{label:'υ =',unit:'м/с',ans:v}],[],
+      'Крок 1: T = t : N. Крок 2: υ = 2πR : T.','Червоним позначено поля з помилкою. Спочатку період, потім швидкість.',`T = ${fmt(Tt)} с, υ = ${fmt(v)} м/с`,`T = ${fmt(t)} : ${N} = ${fmt(Tt)} с; υ = 2 · 3,14 · ${fmt(R)} : ${fmt(Tt)} = ${fmt(v)} м/с`);},
+  nu_v(){const R=pick([0.5,1,2,5]),nu=pick([1,2,4,5]),t=pick([5,10]),N=nu*t,v=r6(2*PI*R*nu);
+    return NUMT(4,`Диск радіусом <i>R</i> = ${fmt(R)} м зробив <i>N</i> = ${N} обертів за <i>t</i> = ${t} с. Знайди частоту <i>ν</i>, а потім швидкість <i>υ</i> точки на краю (π = 3,14).`,[{label:'ν =',unit:'Гц',ans:nu},{label:'υ =',unit:'м/с',ans:v}],[],
+      'Крок 1: ν = N : t. Крок 2: υ = 2πRν.','Червоним позначено поля з помилкою. Спочатку частота, потім швидкість.',`ν = ${nu} Гц, υ = ${fmt(v)} м/с`,`ν = ${N} : ${t} = ${nu} Гц; υ = 2 · 3,14 · ${fmt(R)} · ${nu} = ${fmt(v)} м/с`);},
+  l_L(){const R=pick([10,20,50]),N=pick([2,3]),l=r6(2*PI*R),L=r6(l*N);
+    return NUMT(4,`Дрон облітає кругову трасу радіусом <i>R</i> = ${R} м і робить ${N} повні кола. Знайди довжину одного кола <i>l</i>, а потім шлях за ${N} кола <i>L</i> (π = 3,14).`,[{label:'l =',unit:'м',ans:l},{label:'L =',unit:'м',ans:L}],[],
+      `Крок 1: l = 2πR. Крок 2: шлях за ${N} кола — це l · ${N}.`,'Червоним позначено поля з помилкою. Починай із довжини одного кола.',`l = ${fmt(l)} м, L = ${fmt(L)} м`,`l = ${fmt(l)} м; L = ${fmt(l)} · ${N} = ${fmt(L)} м`);},
+  two_stage(){let v1,v2,t1,t2,L,avg;
+    for(let i=0;i<500;i++){v1=pick([2,4,5,6,10]);v2=pick([2,3,4,8,10]);t1=pick([10,20,30]);t2=pick([10,20,30]);L=v1*t1+v2*t2;avg=L/(t1+t2);if(v1!==v2&&qint(avg))break;}
+    avg=r6(L/(t1+t2));
+    return NUMT(4,`Болід їхав ${t1} с зі швидкістю ${v1} м/с, а потім ${t2} с зі швидкістю ${v2} м/с. Знайди весь шлях <i>l</i> і середню швидкість <i>υ</i><sub>сер</sub>.`,[{label:'l =',unit:'м',ans:L},{label:'υсер =',unit:'м/с',ans:avg}],[],
+      'Крок 1: шлях кожної ділянки l = υ · t, потім додай. Крок 2: υсер = весь шлях : весь час.','Червоним позначено поля з помилкою. Шлях на кожній ділянці — швидкість · час.',`l = ${L} м, υсер = ${fmt(avg)} м/с`,`l = ${v1}·${t1} + ${v2}·${t2} = ${L} м; υсер = ${L} : ${t1+t2} = ${fmt(avg)} м/с`);},
+  cm_area(){const a=pick([40,50,80,100]),b=pick([20,25,50,60]),S=a*b;
+    return NUMT(4,`Платформа має розміри <i>a</i> = ${a} см і <i>b</i> = ${b} см. Знайди площу <i>S</i> у см², а потім переведи її в м².`,[{label:'S =',unit:'см<sup>2</sup>',ans:S},{label:'S =',unit:'м<sup>2</sup>',ans:r6(S/10000)}],[],
+      'Крок 1: S = a · b у см². Крок 2: 1 м² = 10 000 см², ділимо на 10 000.','Червоним позначено поля з помилкою. Спочатку площа в см², потім переведення.',`${S} см² = ${fmt(S/10000)} м²`,`S = ${a} · ${b} = ${S} см² = ${fmt(S/10000)} м²`);},
+  rel(){const v1=pick([5,7,10]),v2=pick([3,5,8]),k=pick([2,3,4,5]),d=(v1+v2)*k;
+    return NUMT(4,`Два дрони летять назустріч один одному зі швидкостями ${v1} м/с і ${v2} м/с. Відстань між ними ${d} м. Знайди швидкість зближення <i>υ</i><sub>відн</sub> і час до зустрічі <i>t</i>.`,[{label:'υвідн =',unit:'м/с',ans:v1+v2},{label:'t =',unit:'с',ans:k}],[],
+      'Крок 1: при русі назустріч швидкості додаються. Крок 2: t = відстань : швидкість зближення.','Червоним позначено поля з помилкою. Назустріч — швидкості додаємо.',`υвідн = ${v1+v2} м/с, t = ${k} с`,`υвідн = ${v1} + ${v2} = ${v1+v2} м/с; t = ${d} : ${v1+v2} = ${k} с`);},
+  lab3(){const l=pick([1.2,1.5,2,2.4]),tm=pick([3,4,5,6]),dd=pick([0.2,0.4]),t=[r6(tm-dd),tm,r6(tm+dd)],v=r6(l/tm);
+    return NUMT(4,`Візок проїхав шлях <i>l</i> = ${fmt(l)} м. Час вимірювали тричі: ${fmt(t[0])} с, ${fmt(t[1])} с, ${fmt(t[2])} с. Знайди середній час <i>t</i><sub>сер</sub> і середню швидкість <i>υ</i><sub>сер</sub>.`,[{label:'tсер =',unit:'с',ans:tm},{label:'υсер =',unit:'м/с',ans:v}],[],
+      'Крок 1: додай три виміри й поділи на 3. Крок 2: υсер = l : tсер.','Червоним позначено поля з помилкою. Спочатку середній час.',`tсер = ${fmt(tm)} с, υсер = ${fmt(v)} м/с`,`tсер = (${fmt(t[0])} + ${fmt(t[1])} + ${fmt(t[2])}) : 3 = ${fmt(tm)} с; υсер = ${fmt(l)} : ${fmt(tm)} = ${fmt(v)} м/с`);}
+};
+function CHAINT(T,k){T.push(CHAIN[k]());}
+
+/* ---------- Рівень 6: логіка ---------- */
+const LG={};
+const L=(id,q,c,w,hint,why,ok)=>{LG[id]=()=>CH(5,q,[c].concat(w),c,hint,why||'Не те. Прочитай підказку й порівняй варіанти.',ok);};
+/* відносність руху, системи відліку */
+L('rel1','У вікно потяга видно, що сусідній потяг їде назад. Що може бути причиною?','наш потяг їде вперед, а сусідній стоїть',['сусідній потяг обов’язково їде назад відносно землі','наш потяг обов’язково стоїть','так не може бути: рух не залежить від спостерігача'],'Рух відносний: його описують відносно тіла відліку. Подумай, відносно чого ти оцінюєш рух.','Не завжди. Те, що ти бачиш, залежить від того, чи рухаєшся ти.','Рух відносний: сусідній потяг «їде назад» і тоді, коли рушає наш.');
+L('rel2','Дрон завис на місці. Яка траєкторія кінчика лопаті його гвинта <b>відносно дрона</b>?','коло',['пряма лінія','хвиляста лінія','точка'],'Лопать обертається навколо осі. Яку лінію описує кінчик лопаті?','Лопать обертається, а не рухається прямо.','Кінчик лопаті обертається навколо осі, тому описує коло.');
+L('rel3','Що з переліченого <b>можна вважати матеріальною точкою</b>?','літак, що летить з Києва до Львова',['літак, у якого перевіряють шасі','гімнаст під час вправи на колоді','ротор турбіни, що обертається'],'Тіло вважають матеріальною точкою, коли його розмірами можна знехтувати порівняно з відстанню.','Тут розміри й форма тіла важливі, тому точкою його вважати не можна.','Розміри літака дуже малі порівняно з відстанню між містами.');
+L('rel4','Кабінка колеса огляду рухається по колу, а її підлога весь час горизонтальна. Який це вид руху <b>кабінки</b>?','поступальний',['обертальний','коливальний','кабінка не рухається'],'Подивись, чи всі точки кабінки описують однакові траєкторії.','Кабінка не повертається навколо власної осі.','У кабінки всі точки рухаються однаково, тому це поступальний рух.');
+L('rel5','Вертоліт летить над полем. Відносно якого тіла пілот перебуває <b>у спокої</b>?','відносно вертольота',['відносно поля','відносно дерев унизу','відносно хмари, що пливе повз'],'Спокій — це відсутність зміни положення відносно обраного тіла. Яке тіло рухається разом із пілотом?','Відносно цього тіла пілот змінює положення.','Пілот нерухомий відносно вертольота, а відносно землі він рухається.');
+L('rel6','Земля обертається навколо власної осі. Який це вид руху?','обертальний',['поступальний','коливальний','прямолінійний'],'Усі точки Землі описують кола навколо осі.','Це не той вид. Згадай, як рухаються точки тіла.','Усі точки Землі рухаються по колах навколо осі — це обертальний рух.');
+L('rel7','Чим <b>траєкторія</b> відрізняється від <b>шляху</b>?','траєкторія — лінія руху, шлях — її довжина',['траєкторія — час руху, шлях — швидкість','траєкторія — це швидкість, шлях — час','це те саме'],'Траєкторію можна намалювати, а шлях — виміряти лінійкою вздовж неї.','Подумай: що можна намалювати, а що виміряти?','Траєкторія — уявна лінія руху, а шлях — довжина цієї лінії.');
+L('rel8','Що потрібно, щоб описати рух дрона?','тіло відліку, система координат і годинник',['лише швидкість','лише маса дрона','лише його траєкторія'],'Система відліку складається з трьох частин.','Однієї величини замало: потрібно знати, відносно чого й коли.','Тіло відліку + система координат + годинник = система відліку.');
+/* рівномірний рух */
+L('uni1','Чим <b>переміщення</b> відрізняється від <b>шляху</b>?','переміщення — вектор від початку до кінця, шлях — довжина траєкторії',['переміщення — це час, а шлях — швидкість','вони завжди різні за значенням','вони не відрізняються ні за чим'],'Переміщення з’єднує початкову й кінцеву точки прямою. Шлях міряють уздовж траєкторії.','Одна з цих величин — напрямлений відрізок між двома точками.','Переміщення — вектор, а шлях — число (довжина траєкторії).');
+L('uni2','Болід проїхав повне коло радіусом <i>R</i> і повернувся в початкову точку. Чому дорівнює його <b>переміщення</b>?','нулю',['2πR','R','2R'],'Переміщення — відрізок від початкової до кінцевої точки. Де вони тут?','2πR — це шлях за один оберт, а не переміщення.','Початкова й кінцева точки збіглися, тому переміщення дорівнює нулю, а шлях — 2πR.');
+L('uni3','Який рух називають <b>рівномірним прямолінійним</b>?','за будь-які однакові проміжки часу тіло проходить однакові відстані по прямій',['швидкість весь час зростає','тіло рухається по колу','тіло стоїть'],'У рівномірному русі швидкість стала, а траєкторія — пряма.','Тут швидкість змінюється або траєкторія не пряма.','Рівномірний рух: швидкість стала, за рівні проміжки часу — рівні шляхи.');
+L('uni4','Швидкість дрона 10 м/с. Це означає, що…','за кожну секунду він пролітає 10 м',['за 10 с він пролітає 1 м','він пролітає 10 м за хвилину','його маса 10 кг'],'Швидкість показує шлях за одиницю часу.','Швидкість — це шлях за одну секунду, а не за іншу частину часу.','10 м/с — це 10 метрів за кожну секунду.');
+L('uni5','Яка швидкість <b>більша</b>: 36 км/год чи 12 м/с?','12 м/с',['36 км/год','однакові','порівняти неможливо'],'Переведи в одні одиниці: 36 км/год = 36 : 3,6 м/с.','Одиниці різні, їх треба привести до однакових.','36 км/год = 10 м/с, а 12 м/с більше.');
+L('uni6','Два дрони летять <b>назустріч</b> один одному зі швидкостями 5 м/с і 7 м/с. З якою швидкістю вони зближуються?','12 м/с',['2 м/с','6 м/с','35 м/с'],'Під час руху назустріч швидкості додаються.','Назустріч — відстань зменшується за рахунок обох швидкостей разом.','5 + 7 = 12 м/с.');
+L('uni7','Один болід наздоганяє інший: 30 м/с та 25 м/с. З якою швидкістю відстань між ними <b>зменшується</b>?','5 м/с',['55 м/с','27,5 м/с','750 м/с'],'В одному напрямку швидкості віднімають.','Тут рухи в один бік, а не назустріч.','30 − 25 = 5 м/с.');
+L('uni8','Як зміниться шлях, якщо швидкість рівномірного руху збільшити вдвічі, а час залишити той самий?','збільшиться вдвічі',['зменшиться вдвічі','не зміниться','збільшиться вчетверо'],'l = υ · t: якщо один множник збільшився вдвічі, а другий не змінився...','Шлях прямо пропорційний швидкості.','l = υ · t: подвоїли υ — подвоїли шлях.');
+L('uni9','Швидкість — це величина…','векторна: має числове значення й напрям',['тільки числова, без напряму','яку міряють у метрах','яку міряють у секундах'],'Швидкість має не лише значення, а й напрям руху.','Одиниця швидкості — м/с, а не м чи с.','Швидкість — вектор: має значення й напрям.');
+/* середня швидкість */
+L('avg1','<b>Середня швидкість</b> — це…','весь шлях, поділений на весь час руху',['середнє арифметичне найбільшої й найменшої швидкостей','шлях, поділений на час останньої ділянки','швидкість у найшвидший момент'],'Шлях і час беруть за весь рух від початку до кінця.','Середню швидкість визначає весь шлях і весь час.','υсер = весь шлях : весь час.');
+L('avg2','Коли середнє арифметичне швидкостей на двох ділянках дає <b>правильну</b> середню швидкість?','коли на обох ділянках однакові проміжки часу',['завжди','коли однакові швидкості на ділянках','ніколи'],'Подумай: що ділиться порівну — шлях чи час?','Це правильно лише за певної умови для часу.','Лише за однакових проміжків часу середня швидкість дорівнює середньому арифметичному.');
+L('avg3','Чи враховують час <b>стоянки</b> під час обчислення середньої швидкості?','так, це частина всього часу руху',['ні, стоянку відкидають','так, але лише якщо вона довша за хвилину','ні, лише час під час руху'],'Середня швидкість — весь шлях : весь час. Стоянка — теж час.','Подумай: чи входить стоянка у весь час?','Стоянка збільшує весь час, тому зменшує середню швидкість.');
+L('avg4','Спідометр автомобіля показує…','миттєву швидкість',['середню швидкість за всю подорож','шлях','час руху'],'Спідометр показує швидкість саме в цей момент.','Це інша величина.','Спідометр показує миттєву швидкість.');
+L('avg5','Який рух називають <b>нерівномірним</b>?','за рівні проміжки часу тіло проходить різні шляхи',['швидкість стала','тіло рухається по прямій','тіло не рухається'],'Протилежність рівномірному: шляхи за рівні проміжки часу різні.','Тут швидкість стала — це рівномірний рух.','У нерівномірному русі швидкість змінюється.');
+L('avg6','Графік шляху <i>L</i>(<i>t</i>) на ділянці, де тіло <b>стоїть</b>, — це…','горизонтальна пряма',['пряма, що йде вгору','пряма, що йде вниз','вертикальна лінія'],'Коли тіло стоїть, шлях з часом не зростає.','Лінія, що йде вгору, означає рух.','Шлях не змінюється — графік горизонтальний.');
+L('avg7','Чи може графік <b>шляху</b> <i>L</i>(<i>t</i>) іти вниз?','ні, шлях не зменшується',['так, коли тіло повертається назад','так, коли тіло стоїть','так, коли швидкість мала'],'Шлях — довжина пройденої траєкторії, його можна лише збільшувати.','Зменшується координата, а не шлях.','Шлях не може зменшитися: тіло вже пройшло цю відстань.');
+L('avg8','Тест-пілот їхав частину шляху зі швидкістю 10 м/с, а частину — 30 м/с. Яка з величин може бути його <b>середньою швидкістю</b>?','25 м/с',['35 м/с','5 м/с','50 м/с'],'Середня швидкість лежить між найменшою і найбільшою швидкостями.','Це число виходить за межі між 10 і 30 м/с.','Середня швидкість завжди між найменшою й найбільшою.');
+/* рух по колу */
+L('cir1','Що таке <b>період обертання</b>?','час одного повного оберту',['кількість обертів за секунду','довжина кола','швидкість точки на колі'],'Період — час, одиниця — секунда.','Це визначення іншої величини.','Період — час одного оберту.');
+L('cir2','Що показує <b>обертова частота</b>?','кількість обертів за одиницю часу (за 1 с)',['час одного оберту','довжину кола','радіус кола'],'Частота — скільки разів за секунду.','Це визначення періоду, а не частоти.','Частота — кількість обертів за секунду.');
+L('cir3','Як пов’язані період і частота?','вони обернені: T = 1 : ν',['вони рівні','T = ν · 2','T = ν²'],'Що довший оберт — то менше обертів за секунду.','Вони не однакові.','Період і частота — обернені величини.');
+L('cir4','Диск обертається. Як напрямлена швидкість точки на його ободі?','по дотичній до кола',['до центра кола','від центра кола','уздовж радіуса'],'Іскри з-під точильного круга вилітають саме так.','Іскри не летять до центра чи від нього.','Швидкість напрямлена по дотичній.');
+L('cir5','Дві точки диска: одна на краю, інша ближче до осі. Що правильно?','періоди однакові, а швидкість більша в точки на краю',['швидкості однакові, а періоди різні','швидкість більша в точки ближче до осі','і періоди, і швидкості різні'],'Диск робить оберт для всіх точок за один і той самий час. Але шлях точок за оберт різний.','Подумай: яка точка за оберт долає довшу дугу?','T однаковий, а шлях за оберт 2πR більший для більшого R.');
+L('cir6','Яка одиниця <b>обертової частоти</b> в СІ?','герц (Гц), тобто с⁻¹',['метр за секунду','секунда','метр'],'Частота — кількість обертів за секунду.','Це не одиниця частоти.','1 Гц = 1 с⁻¹.');
+L('cir7','Радіус кола збільшили вдвічі, а період залишили той самий. Як змінилася швидкість руху?','збільшилась вдвічі',['зменшилась вдвічі','не змінилась','збільшилась вчетверо'],'υ = 2πR : T. Подумай, що буде, якщо R зросте в 2 рази.','Швидкість прямо пропорційна радіусу.','υ прямо пропорційна R.');
+L('cir8','Який період обертання <b>хвилинної стрілки</b> годинника?','1 година',['1 хвилина','12 годин','1 доба'],'Скільки часу минає, поки стрілка повернеться в те саме положення?','Це період іншої стрілки або іншого обертання.','Хвилинна стрілка робить повний оберт за годину.');
+L('cir9','Який період обертання <b>годинної стрілки</b>?','12 годин',['1 година','24 години','60 хвилин'],'Годинна стрілка робить повний оберт за пів доби.','Це період іншої стрілки.','Годинна стрілка обертається з періодом 12 год.');
+L('cir10','Якщо частота обертання 5 Гц, то тіло…','робить 5 обертів за секунду',['робить 1 оберт за 5 с','робить 5 обертів за хвилину','проходить 5 м за секунду'],'Частота — кількість обертів за 1 с.','Це не відповідає частоті.','5 Гц — 5 обертів за секунду.');
+/* передача руху */
+L('gear1','Зчеплені шестерні: у першої 20 зубців, у другої 40. Яка обертається <b>швидше</b>?','перша (з меншою кількістю зубців)',['друга (з більшою кількістю зубців)','однаково','залежить лише від матеріалу'],'Лінійні швидкості зубців однакові. Менша шестерня «прокручується» частіше.','Більша шестерня має довший обід.','Менше зубців — вища частота обертання.');
+L('gear2','Лінійні швидкості зубців двох зчеплених шестерень…','однакові',['більші в більшої шестерні','більші в меншої шестерні','нульові'],'Зуби зачеплені: вони проходять однаковий шлях за той самий час.','Зубці рухаються разом.','Зчеплені зубці мають однакову лінійну швидкість.');
+L('gear3','Ремінна передача з двох шківів різного радіуса. Що в точках ременя й обода шківів <b>однакове</b>?','лінійна швидкість',['частота обертання','період','радіус'],'Ремінь не ковзає, тому його точки й обід шківа мають однакову швидкість.','Радіуси й частоти в шківів різні.','Лінійні швидкості збігаються, частоти — різні.');
+L('gear4','Ведуча шестерня має більше зубців, ніж ведена. Як обертатиметься ведена порівняно з ведучою?','швидше',['повільніше','однаково','зупиниться'],'Менша шестерня обертається частіше.','Ведена менша, тож вона обертається частіше.','Менше зубців — вища частота обертання.');
+L('gear5','Кривошипно-шатунний механізм у двигуні перетворює…','обертальний рух на поступальний (і навпаки)',['поступальний рух на обертальний завжди','тепло на світло','швидкість на масу'],'Поршень рухається вперед-назад, а колінвал обертається.','Це не відповідає механізму.','Механізм перетворює один вид руху на інший.');
+L('gear6','Для зчеплених шестерень правильне співвідношення: <i>z</i><sub>1</sub>·<i>ν</i><sub>1</sub> = <i>z</i><sub>2</sub>·<i>ν</i><sub>2</sub>. Що це означає?','чим більше зубців, тим менша частота',['чим більше зубців, тим більша частота','частоти завжди однакові','кількості зубців завжди однакові'],'Добуток зубців і частоти однаковий для обох шестерень.','Якщо добуток сталий, то при зростанні одного множника другий зменшується.','Кількість зубців і частота обернено пропорційні.');
+/* графіки */
+L('gr1','Графік шляху <i>L</i>(<i>t</i>) рівномірного руху — це…','пряма, що виходить з початку координат',['горизонтальна пряма','крива, що йде вниз','парабола'],'Шлях зростає пропорційно часу.','Така лінія відповідає стоянці або іншому руху.','Шлях пропорційний часу — пряма через початок.');
+L('gr2','Що означає <b>більший нахил</b> графіка шляху <i>L</i>(<i>t</i>)?','більшу швидкість',['меншу швидкість','більшу масу','менший шлях'],'Крутіший графік означає швидше зростання шляху.','Нахил пов’язаний зі швидкістю.','Крутіший графік — більша швидкість.');
+L('gr3','Графік швидкості <i>υ</i>(<i>t</i>) рівномірного руху — це…','горизонтальна пряма',['похила пряма через початок','вертикальна пряма','крива'],'У рівномірному русі швидкість не змінюється.','Швидкість стала, тому графік не росте й не спадає.','υ = const, тому графік горизонтальний.');
+L('gr4','Як за графіком <i>υ</i>(<i>t</i>) знайти <b>шлях</b>?','знайти площу фігури під графіком',['взяти висоту графіка','поділити швидкість на час','узяти кут нахилу графіка'],'Шлях = швидкість · час, а це добуток двох сторін.','Це не дає шлях.','Шлях дорівнює площі фігури під графіком швидкості.');
+L('gr5','У рівнянні руху <i>x</i> = <i>x</i><sub>0</sub> + <i>υt</i> величина <i>x</i><sub>0</sub> — це…','початкова координата',['швидкість','час','шлях'],'Коли t = 0, x = x₀.','Швидкість стоїть біля t.','x₀ — координата в момент t = 0.');
+L('gr6','Тіло рухається за рівнянням <i>x</i> = 50 − 5<i>t</i>. Що правильно?','тіло рухається проти напряму осі, швидкість за модулем 5 м/с',['тіло стоїть','тіло рухається вздовж осі зі швидкістю 50 м/с','швидкість дорівнює 55 м/с'],'Знак «−» перед υt означає рух проти осі.','Коефіцієнт біля t — швидкість, мінус вказує напрям.','υ = −5 м/с: координата зменшується.');
+L('gr7','Графіки <i>x</i>(<i>t</i>) двох тіл перетнулися. Що це означає?','тіла зустрілися',['тіла мають однакову швидкість','тіла зупинилися','тіла мають однакову масу'],'Точка перетину має однакові координати x і час t.','Перетин — це збіг координат у той самий момент часу.','У точці перетину координати тіл однакові в один момент.');
+L('gr8','Горизонтальна пряма на графіку <i>x</i>(<i>t</i>) означає, що тіло…','нерухоме',['рухається рівномірно','рухається прискорено','рухається по колу'],'Координата не змінюється з часом.','Коли координата зростає чи спадає, тіло рухається.','Координата не змінюється — тіло стоїть.');
+/* пули */
+const POOLS={rel:['rel1','rel2','rel3','rel4','rel5','rel6','rel7','rel8'],
+  uni:['uni1','uni2','uni3','uni4','uni5','uni6','uni7','uni8','uni9'],
+  avg:['avg1','avg2','avg3','avg4','avg5','avg6','avg7','avg8'],
+  cir:['cir1','cir2','cir3','cir4','cir5','cir6','cir7','cir8','cir9','cir10'],
+  gear:['gear1','gear2','gear3','gear4','gear5','gear6'],
+  gr:['gr1','gr2','gr3','gr4','gr5','gr6','gr7','gr8']};
+function LOGIC(T,ids){ids.forEach(id=>{if(id.indexOf('g:')===0)T.push(GR[id.slice(2)](5));else T.push(LG[id]());});}
+
+
+
+function buildTasks(){
+ const T=[];
+ SYM(T,'path');
+ UNIT(T,'speed');
+ FORM(T,'lvt');
+ FORM(T,'vavg');
+ FORM(T,'nuT');
+ GVNT(T,'avg2');
+ GVNT(T,'T');
+ GVNT(T,'vc');
+ convTasks(T,2,["km", "cm", "mm", "cm2", "dm3", "min", "h", "g", "ml", "kmh", "kmmin"]);
+ CALCT(T,'vavg2');
+ CALCT(T,'nuN');
+ CALCT(T,'vnuR');
+ CHAINT(T,'two_stage');
+ CHAINT(T,'nu_v');
+ LOGIC(T,[pick(POOLS.rel),pick(POOLS.uni),pick(POOLS.avg),pick(POOLS.cir),pick(POOLS.gr)]);
+ return T;
+}
+
+/* =====================================================================
+   ДВИГУН ГРИ (однаковий для всіх ігор курсу)
+   ===================================================================== */
+const S={phase:'start',player:{name:'',cls:''},tasks:[],queue:[],qi:0,msg:null,sound:false,startT:0,hiddenMs:0,hiddenAt:0,final:null,err:''};
+let audioCtx=null;
+function beep(f,d){ if(!S.sound)return; try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.frequency.value=f; g.gain.value=.05; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+d); }catch(e){} }
+
+function labik(mood){
+  const mouths={happy:'M22 41 Q32 50 42 41',oops:'M23 46 Q32 38 41 46',think:'M24 43 H40',wow:'M26 40 Q32 50 38 40'};
+  const eyeY=mood==='oops'?32:31;
+  return `<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+  <line x1="32" y1="6" x2="32" y2="14" stroke="#7fb7b0" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="6" r="4" fill="${mood==='oops'?'#e9a23b':'var(--teal)'}"/>
+  <rect x="3" y="28" width="6" height="13" rx="3" fill="var(--teal)"/><rect x="55" y="28" width="6" height="13" rx="3" fill="var(--teal)"/>
+  <rect x="9" y="14" width="46" height="40" rx="14" fill="#fff" stroke="var(--teal)" stroke-width="3"/>
+  <rect x="15" y="22" width="34" height="22" rx="9" fill="#e3f7f2"/>
+  <circle cx="25" cy="${eyeY}" r="4" fill="#0b3b45"/><circle cx="39" cy="${eyeY}" r="4" fill="#0b3b45"/>
+  <path d="${mouths[mood]||mouths.happy}" stroke="#0b3b45" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="19" cy="38" r="2.2" fill="#9be3d4"/><circle cx="45" cy="38" r="2.2" fill="#9be3d4"/>
+  </svg>`;
+}
+
+function initTask(t){
+  t.attempts=0;t.pts=0;t.st='ask';t.hintShown=false;t.ui={};
+  if(t.type==='choice'){t.options=shuffle(t.options);t.ui.bad=[];}
+  if(t.type==='given'){
+    t.parts=[];const re=/\[\[(.+?)\|(.+?)\]\]/g;let last=0,m;
+    while((m=re.exec(t.text))){ if(m.index>last)t.parts.push({text:t.text.slice(last,m.index)}); t.parts.push({frag:true,text:m[1],sym:m[2]}); last=re.lastIndex; }
+    if(last<t.text.length)t.parts.push({text:t.text.slice(last)});
+    t.ui={vals:{},find:'',open:-1,bad:[],findBad:false};
+  }
+  if(t.type==='classify'){t.ui={sel:{},bad:[]};}
+  if(t.type==='num'||t.type==='text'){t.ui={vals:[],bad:[],active:0};}
+}
+
+function startGame(){
+  S.tasks=buildTasks();S.tasks.forEach(initTask);
+  S.queue=S.tasks.map((_,i)=>i);S.qi=0;S.final=null;
+  S.startT=Date.now();S.hiddenMs=0;
+  S.msg={text:CFG.levels[S.tasks[0].lv].intro,mood:'happy',cls:''};
+  S.phase='play';render();
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden)S.hiddenAt=Date.now(); else if(S.hiddenAt){S.hiddenMs+=Date.now()-S.hiddenAt;S.hiddenAt=0;} });
+
+const cur=()=>S.tasks[S.queue[S.qi]];
+const totalMax=()=>S.tasks.length*3;
+const totalPts=()=>S.tasks.reduce((s,t)=>s+(t.pts||0),0);
+const doneCount=()=>S.tasks.filter(t=>t.st==='done'||t.st==='skipped').length;
+
+/* ---------------- ЕКРАНИ ---------------- */
+function topBar(){
+  return `<div class="topbar"><div class="dots"><i></i><i></i><i></i></div><div class="ttl">${esc(CFG.dept)} · ${esc(CFG.kind||'Справа')} ${esc(CFG.code)}</div><button class="snd" data-act="snd" aria-label="Звук" title="Звук">${S.sound?'🔊':'🔇'}</button></div>`;
+}
+function startView(){
+  return `<div class="tablet">${topBar()}<div class="body hero">
+    ${labik('happy').replace('width="64" height="64"','width="96" height="96"')}
+    <h1>${esc(CFG.kind||'Справа')} ${esc(CFG.code)}: ${esc(CFG.title)}</h1>
+    <p>${esc(CFG.lesson)}</p>
+    <p>Ти — молодший науковий співробітник, а я — робот Лабик. ${esc(CFG.pitch||'Допоможи мені відновити картину за слідами!')} Гра триває близько 15 хвилин, таймера немає. Завдання можна повторювати, поки не вийде.</p>
+    <label class="lbl" for="nm">Прізвище та ім’я</label>
+    <input class="inp" id="nm" autocomplete="name" value="${esc(S.player.name)}" placeholder="Наприклад, Коваль Олена">
+    <label class="lbl" for="cl">Клас</label>
+    <input class="inp" id="cl" autocomplete="off" value="${esc(S.player.cls)}" placeholder="Наприклад, 7-А">
+    <div class="err" id="err">${esc(S.err)}</div>
+    <div class="actions"><button class="btn" data-act="start">Почати гру</button></div>
+  </div></div>`;
+}
+
+function hud(){
+  const t=cur(),lv=CFG.levels[t.lv];
+  const pct=Math.round(doneCount()/S.tasks.length*100);
+  return `<div class="hud"><div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="hudrow"><span>Завдання ${doneCount()+(t.st==='ask'||t.st==='wrong'?1:0)} з ${S.tasks.length}</span><span class="pts">⭐ ${totalPts()} / ${totalMax()}</span></div></div>
+    <span class="chip">Рівень ${t.lv+1} з ${CFG.levels.length}<small>${esc(lv.name)} · ${esc(lv.theme)}</small></span>`;
+}
+
+function playView(){
+  const t=cur(),done=(t.st==='done'||t.st==='skipped');
+  const m=S.msg||{text:'',mood:'happy',cls:''};
+  let h=`<div class="tablet">${topBar()}<div class="body">${hud()}
+   <div class="labik">${labik(m.mood)}<div class="bubble ${m.cls||''}" aria-live="polite">${m.text}</div></div>
+   <div class="card ${t.shake?'shake':''}"><p class="q">${t.type==='given'?'Випиши «Дано» з протоколу. Торкайся виділених фрагментів.':(t.q||'')}</p>`;
+  if(t.fig)h+=`<div style="text-align:center;margin:0 0 10px">${t.fig}</div>`;
+  h+=taskBody(t,done);
+  if(t.hintShown)h+=`<div class="hintbox">💡 <b>Підказка:</b> ${t.hint}</div>`;
+  h+=`</div>`;
+  h+=actions(t,done);
+  h+=keyboard(t,done);
+  h+='</div></div>';
+  t.shake=false;
+  return h;
+}
+
+function taskBody(t,done){
+  const lock=done;let h='';
+  if(t.type==='choice'){
+    h+='<div class="opts">'+t.options.map((o,i)=>{
+      let c='opt'+(o.length<=2?' sym':'');if(t.ui.bad.includes(o))c+=' bad';if(done&&o===t.correct)c+=' good';
+      return `<button class="${c}" data-act="pick" data-i="${i}" ${lock||t.ui.bad.includes(o)?'disabled':''}>${esc(o)}</button>`;}).join('')+'</div>';
+  }
+  if(t.type==='text'){
+    const v=t.ui.vals[0]||'';
+    h+=`<div class="fl"><input class="fld ${t.ui.bad[0]?'bad':''} ${t.st==='done'?'good':''}" data-i="0" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(t.ph||'')}" value="${esc(t.st==='skipped'?t.reveal:v)}" ${lock?'readonly':''}></div>`;
+  }
+  if(t.type==='num'){
+    h+=t.fields.map((f,i)=>{
+      const v=t.ui.vals[i]||'';const bad=t.ui.bad[i];
+      return `<label class="fl"><span class="lab">${f.label}</span><input class="fld ${bad?'bad':''} ${t.st==='done'?'good':''}" data-i="${i}" inputmode="none" autocomplete="off" placeholder="число" value="${esc(t.st==='skipped'?fmt(f.ans):v)}" ${lock?'readonly':''}><span class="unit">${f.unit}</span></label>`;}).join('');
+  }
+  if(t.type==='given'){
+    const u=t.ui;
+    h+='<div class="gtext">'+t.parts.map((p,i)=>{
+      if(!p.frag)return esc(p.text);
+      const v=u.vals[i];const cls='frag'+(v?' set':'')+(u.open===i?' open':'')+(u.bad.includes(i)?' bad':'');
+      return `<button class="${cls}" data-act="frag" data-i="${i}" ${lock?'disabled':''}>${esc(p.text)}${v?`<em>${v==='—'?'не потрібне':esc(v)}</em>`:''}</button>`;}).join('')+'</div>';
+    if(u.open>=0&&!lock){
+      h+=`<div class="chooser"><p>Що це за відомість?</p><div class="chs">`+t.symbols.map(s=>`<button class="ch${s.length<=2?' sym':''} ${u.vals[u.open]===s?'on':''}" data-act="sym" data-s="${esc(s)}">${esc(s)}</button>`).join('')+`<button class="ch ${u.vals[u.open]==='—'?'on':''}" data-act="sym" data-s="—">не потрібне</button></div></div>`;
+    }
+    const lines=[];
+    t.parts.forEach((p,i)=>{const v=u.vals[i];if(p.frag&&v&&v!=='—')lines.push(v.indexOf('=')>=0?v:`${v} = ${p.text}`);});
+    h+=`<div class="dano"><b>Дано:</b>${lines.length?lines.map(l=>`<div class="ln">${esc(l)}</div>`).join(''):'<div class="ln empty">порожньо — торкнись фрагмента в тексті</div>'}
+      <div class="find ${u.findBad?'bad':''}"><b>Знайти:</b>${t.findOpts.map(s=>`<button class="ch${s.length<=2?' sym':''} ${u.find===s?'on':''}" data-act="find" data-s="${esc(s)}" ${lock?'disabled':''}>${esc(s)}</button>`).join('')}</div></div>`;
+  }
+  if(t.type==='classify'){
+    h+=t.items.map((it,i)=>`<div class="cl-row ${t.ui.bad.includes(i)?'bad':''}"><div class="nm">${esc(it.t)}</div><div class="seg">`+t.cats.map((c,ci)=>`<button class="${t.ui.sel[i]===ci?'on':''}" data-act="cls" data-r="${i}" data-c="${ci}" ${lock?'disabled':''}>${esc(c)}</button>`).join('')+'</div></div>').join('');
+  }
+  return h;
+}
+
+function actions(t,done){
+  let h='<div class="actions">';
+  if(done){
+    h+=`<button class="btn" data-act="next">${S.qi>=S.queue.length-1?'Завершити ▶':'Далі ▶'}</button>`;
+  }else{
+    if(t.type!=='choice')h+='<button class="btn" data-act="check">Перевірити</button>';
+    if(t.attempts>=1){
+      if(!t.hintShown)h+='<button class="btn warn" data-act="hint">💡 Підказка від Лабика</button>';
+      h+='<button class="btn sec" data-act="skip">Пропустити</button>';
+    }
+  }
+  return h+'</div>';
+}
+
+function keyboard(t,done){
+  if(done)return '';
+  if(t.type==='num')return `<div class="kbd num">${['7','8','9','4','5','6','1','2','3',',','0','⌫'].concat(t.neg?['−']:[]).map(k=>`<button class="key ${k==='⌫'?'del':''}" data-k="${k}" ${k==='−'?'style="grid-column:1/-1"':''}>${k}</button>`).join('')}</div>`;
+  if(t.type==='text')return `<div class="kbd sym">${t.keys.concat(['⌫']).map(k=>`<button class="key ${k==='⌫'?'del':''}" data-k="${k}">${k}</button>`).join('')}</div>`;
+  return '';
+}
+
+/* ---------------- ПЕРЕВІРКА ---------------- */
+function readInputs(t){
+  document.querySelectorAll('.fld').forEach(el=>{t.ui.vals[+el.dataset.i]=el.value;});
+}
+function evaluate(t){
+  if(t.type==='text'){
+    readInputs(t);const v=(t.ui.vals[0]||'').trim();
+    if(!v)return {empty:'Спершу введи відповідь.'};
+    const ok=t.accept(v);return ok?{ok:true}:{ok:false,why:t.wrong(v),bad:[true]};
+  }
+  if(t.type==='num'){
+    readInputs(t);
+    const nums=t.fields.map((f,i)=>parseNum(t.ui.vals[i]));
+    if(nums.every(n=>isNaN(n)))return {empty:'Спершу введи відповідь числом.'};
+    if(nums.some(n=>isNaN(n)))return {ok:false,why:'Заповни всі поля числами, наприклад 12 або 0,5.',bad:nums.map(n=>isNaN(n))};
+    const bad=t.fields.map((f,i)=>!close(nums[i],f.ans));
+    if(!bad.some(Boolean))return {ok:true};
+    let why=t.why;
+    if(t.fields.length===1&&t.traps){const tr=t.traps.find(p=>close(nums[0],p[0]));if(tr)why=tr[1];}
+    return {ok:false,why,bad};
+  }
+  if(t.type==='given'){
+    const u=t.ui;const bad=[];let any=false;
+    t.parts.forEach((p,i)=>{if(!p.frag)return;const got=u.vals[i];if(got)any=true;const want=p.sym==='-'?'—':p.sym;if((got||'—')!==want)bad.push(i);});
+    if(!any&&!u.find)return {empty:'Торкнись виділеного фрагмента в тексті й обери величину.'};
+    const findBad=u.find!==t.find;
+    if(!bad.length&&!findBad)return {ok:true};
+    return {ok:false,why:findBad&&!bad.length?'Дано майже готове, але перевір рядок «Знайти»: що саме питають у задачі?':t.why,bad,findBad};
+  }
+  if(t.type==='classify'){
+    const bad=[];
+    if(Object.keys(t.ui.sel).length<t.items.length)return {empty:'Обери групу для кожного об’єкта, а тоді перевіряй.'};
+    t.items.forEach((it,i)=>{if(t.ui.sel[i]!==it.c)bad.push(i);});
+    if(!bad.length)return {ok:true};
+    return {ok:false,why:t.why,bad};
+  }
+}
+function applyResult(t,r){
+  if(r.empty){S.msg={text:r.empty,mood:'think',cls:''};return;}
+  t.attempts++;
+  if(r.ok){
+    t.pts=Math.max(1,4-t.attempts);t.st='done';
+    const praise=pick(['Так!','Влучно!','Чудово!','Точно!','Є!']);
+    S.msg={text:`<b>${praise} +${t.pts} ${t.pts===1?'бал':t.pts===3?'бали':'бали'}.</b> ${t.ok||''}`,mood:'happy',cls:'ok'};
+    beep(660,.12);setTimeout(()=>beep(880,.15),130);
+  }else{
+    t.st='wrong';t.shake=true;
+    if(t.type==='num'||t.type==='text')t.ui.bad=r.bad||[];
+    if(t.type==='given'){t.ui.bad=r.bad;t.ui.findBad=r.findBad;}
+    if(t.type==='classify')t.ui.bad=r.bad;
+    S.msg={text:`<b>Поки ні.</b> ${r.why} ${t.hintShown?'':'Хочеш підказку?'}`,mood:'oops',cls:'bad'};
+    beep(220,.2);
+  }
+}
+function revealAnswer(t){
+  if(t.type==='given'){
+    t.parts.forEach((p,i)=>{if(p.frag)t.ui.vals[i]=p.sym==='-'?'—':p.sym;});
+    t.ui.find=t.find;t.ui.bad=[];t.ui.findBad=false;t.ui.open=-1;
+  }
+  if(t.type==='classify'){t.items.forEach((it,i)=>t.ui.sel[i]=it.c);t.ui.bad=[];}
+  if(t.type==='choice')return `Правильна відповідь: <b>${esc(t.correct)}</b>.`;
+  if(t.type==='text'||t.type==='num')return `Правильна відповідь: <b>${t.reveal}</b>.`;
+  if(t.type==='given')return 'Правильне «Дано» показано на екрані.';
+  return 'Правильні групи показано на екрані.';
+}
+
+/* ---------------- ПІДСУМОК ---------------- */
+function computeFinal(){
+  const L=CFG.levels.map((l,i)=>({i,name:l.name,pts:0,max:0,skipped:0}));
+  S.tasks.forEach(t=>{const l=L[t.lv];l.max+=3;l.pts+=t.pts||0;if(t.st==='skipped')l.skipped++;});
+  const used=L.filter(l=>l.max>0);
+  const weak=used.filter(l=>l.pts/l.max<0.7||l.skipped>0).sort((a,b)=>a.pts/a.max-b.pts/b.max||a.i-b.i).slice(0,2);
+  const pts=totalPts(),max=totalMax(),pct=Math.round(pts/max*100);
+  const fb=FEEDBACK.find(f=>pct>=f.min);
+  const skipped=S.tasks.filter(t=>t.st==='skipped').length;
+  const min=Math.max(0.1,(Date.now()-S.startT-S.hiddenMs)/60000);
+  S.final={L:used,weak,pts,max,pct,fb,phrase:pick(fb.phrases),skipped,time:Math.round(min*10)/10};
+}
+function formUrl(){
+  const f=S.final,e=CFG.entry;
+  const weakTxt=f.weak.length?f.weak.map(l=>l.name.replace(/[«»]/g,'')).join('; '):'Слабких місць не виявлено';
+  const q=(k,v)=>`&entry.${e[k]}=${encodeURIComponent(v)}`;
+  return CFG.formBase+q('name',S.player.name)+q('cls',S.player.cls)+q('code',CFG.code)+q('pts',f.pts)+q('max',f.max)+q('skipped',f.skipped)+q('time',fmt(f.time))+q('weak',weakTxt);
+}
+function finalView(){
+  const f=S.final;
+  let h=`<div class="tablet">${topBar()}<div class="body">
+    <div class="labik">${labik(f.fb.mood==='happy'?'wow':'think')}<div class="bubble ${f.pct>=65?'ok':''}"><b>${esc(f.fb.name)}.</b> ${esc(f.phrase)}</div></div>
+    <div class="card"><p class="score">${f.pts} <small>з ${f.max}</small></p><div class="pct">${f.pct} % · час гри ${fmt(f.time)} хв</div>`;
+  h+=f.L.map(l=>{const p=Math.round(l.pts/l.max*100),weak=l.pts/l.max<0.7||l.skipped>0;
+    return `<div class="lvrow ${weak?'weak':''}"><span>${esc(l.name)}</span><b style="text-align:right">${p} %</b><div class="bar"><i style="width:${p}%"></i></div></div>`;}).join('');
+  h+='</div><h2>Над чим попрацювати</h2>';
+  if(!f.weak.length)h+='<div class="good-li">Слабких місць не виявлено — так тримати!</div>';
+  else h+=f.weak.map(l=>`<div class="weak-li"><b>${esc(l.name)}</b>${esc(ADVICE[l.i])}</div>`).join('');
+  if(f.skipped)h+=`<div class="weak-li">Ти пропустив завдань: ${f.skipped}. Повернись до гри й спробуй їх ще раз — тепер із підказкою Лабика.</div>`;
+  h+=`<div class="actions"><a class="btn" href="${formUrl()}" target="_blank" rel="noopener">📨 Надіслати вчителю</a></div><div class="actions">`;
+  if(f.skipped)h+='<button class="btn warn" data-act="retry">Спробувати пропущені</button>';
+  h+='<button class="btn sec" data-act="again">Зіграти ще раз</button></div>';
+  h+='<p style="color:var(--muted);font-size:15px">Натисни «Надіслати вчителю» — відкриється форма з уже заповненими даними. Лишилося натиснути «Надіслати» у формі.</p></div></div>';
+  return h;
+}
+
+/* ---------------- РЕНДЕР І ПОДІЇ ---------------- */
+function render(){
+  const app=document.getElementById('app');
+  app.innerHTML=S.phase==='start'?startView():S.phase==='play'?playView():finalView();
+  if(S.phase==='play'){
+    const t=cur();const flds=document.querySelectorAll('.fld');
+    if(flds.length&&t.st!=='done'&&t.st!=='skipped'){
+      let i=0;for(let k=0;k<flds.length;k++){if(!flds[k].value){i=k;break;}if(k===flds.length-1)i=k;}
+      flds[t.ui.active!==undefined&&flds[t.ui.active]&&!flds[t.ui.active].value?t.ui.active:i].focus({preventScroll:true});
+    }
+  }
+}
+function toTop(){try{window.scrollTo({top:0})}catch(e){}}
+
+document.addEventListener('focusin',e=>{ if(e.target.classList&&e.target.classList.contains('fld')){const t=S.phase==='play'?cur():null;if(t&&t.ui)t.ui.active=+e.target.dataset.i;} });
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&S.phase==='play'){const t=cur();if(t&&(t.type==='text'||t.type==='num')&&t.st!=='done'&&t.st!=='skipped'&&e.target.classList.contains('fld')){e.preventDefault();doCheck();}} });
+document.addEventListener('mousedown',e=>{ if(e.target.closest&&e.target.closest('.kbd'))e.preventDefault(); });
+
+function doCheck(){const t=cur();const r=evaluate(t);applyResult(t,r);render();}
+
+document.addEventListener('click',e=>{
+  const kb=e.target.closest('[data-k]');
+  if(kb&&S.phase==='play'){
+    const t=cur();const flds=document.querySelectorAll('.fld');const el=flds[t.ui.active||0]||flds[0];if(!el)return;
+    const k=kb.dataset.k;
+    if(k==='⌫')el.value=el.value.slice(0,-1);
+    else{ if(t.type==='num'&&k===','&&el.value.indexOf(',')>=0)return; el.value+=k; }
+    t.ui.vals[+el.dataset.i]=el.value;el.focus({preventScroll:true});return;
+  }
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act;
+  if(act==='snd'){S.sound=!S.sound;if(S.sound)beep(520,.1);render();return;}
+  if(act==='start'){
+    const nm=document.getElementById('nm').value.trim(),cl=document.getElementById('cl').value.trim();
+    S.player={name:nm,cls:cl};
+    if(!nm||!cl){S.err='Впиши прізвище, ім’я та клас — і почнемо!';render();return;}
+    S.err='';startGame();return;
+  }
+  if(act==='again'){S.phase='start';S.err='';render();toTop();return;}
+  if(act==='retry'){
+    S.queue=S.tasks.map((t,i)=>t.st==='skipped'?i:-1).filter(i=>i>=0);S.qi=0;
+    S.queue.forEach(i=>{const t=S.tasks[i];const keep=t.type;const old=t;initTask(t);t.attempts=1;t.hintShown=true;t.st='wrong';});
+    S.msg={text:'Повертаємось до пропущених. Цього разу з підказкою — вона вже на екрані!',mood:'happy',cls:''};
+    S.phase='play';render();toTop();return;
+  }
+  const t=S.phase==='play'?cur():null;if(!t)return;
+  if(act==='pick'){
+    const v=t.options[+b.dataset.i];
+    if(v===t.correct)applyResult(t,{ok:true});
+    else{t.ui.bad.push(v);applyResult(t,{ok:false,why:t.why});}
+    render();return;
+  }
+  if(act==='check'){doCheck();return;}
+  if(act==='hint'){t.hintShown=true;S.msg={text:'Ось моя підказка. Подумай ще раз!',mood:'think',cls:''};render();return;}
+  if(act==='skip'){
+    t.pts=0;t.st='skipped';const r=revealAnswer(t);
+    S.msg={text:`Пропускаємо — це нормально. ${r} Згодом можна повернутися до цього завдання.`,mood:'think',cls:''};
+    render();return;
+  }
+  if(act==='next'){
+    const prevLv=t.lv;
+    if(S.qi>=S.queue.length-1){computeFinal();S.phase='final';render();toTop();return;}
+    S.qi++;const n=cur();
+    S.msg=(n.lv!==prevLv&&n.st==='ask')?{text:CFG.levels[n.lv].intro,mood:'happy',cls:''}:{text:n.st==='wrong'?'Спробуй ще раз — підказка вже є.':pick(['Наступний доказ!','Іде далі розслідування!','Ще один слід — перевіряємо!']),mood:'happy',cls:''};
+    render();toTop();return;
+  }
+  if(act==='frag'){const i=+b.dataset.i;t.ui.open=t.ui.open===i?-1:i;render();return;}
+  if(act==='sym'){if(t.ui.open>=0){t.ui.vals[t.ui.open]=b.dataset.s;t.ui.open=-1;t.ui.bad=[];t.ui.findBad=false;}render();return;}
+  if(act==='find'){t.ui.find=b.dataset.s;t.ui.findBad=false;render();return;}
+  if(act==='cls'){t.ui.sel[+b.dataset.r]=+b.dataset.c;t.ui.bad=t.ui.bad.filter(x=>x!==+b.dataset.r);render();return;}
+});
+
+/* застосувати колір-акцент відділу */
+document.documentElement.style.setProperty('--accent',CFG.accent);
+document.documentElement.style.setProperty('--accent-soft',CFG.accentSoft);
+window.__lab={S,cur,evaluate,applyResult,render,buildTasks};
+render();
+</script>
+</body>
+</html>
